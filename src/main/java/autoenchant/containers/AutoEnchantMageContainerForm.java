@@ -21,11 +21,13 @@ import necesse.gfx.forms.components.FormInputSize;
 import necesse.gfx.forms.components.FormLabel;
 import necesse.gfx.forms.components.FormTextButton;
 import necesse.gfx.forms.presets.containerComponent.mob.MageContainerForm;
+import necesse.gfx.gameFont.FontManager;
 import necesse.gfx.gameFont.FontOptions;
 import necesse.gfx.gameTooltips.GameTooltipManager;
 import necesse.gfx.gameTooltips.GameTooltips;
 import necesse.gfx.gameTooltips.TooltipLocation;
 import necesse.gfx.ui.ButtonColor;
+import necesse.engine.modifiers.ModifierTooltip;
 import necesse.inventory.InventoryItem;
 import necesse.inventory.enchants.Enchantable;
 import necesse.inventory.enchants.ItemEnchantment;
@@ -52,8 +54,8 @@ import java.util.Set;
  */
 public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantMageContainer> {
 
-    private static final int SIDE_W = 298;
-    private static final int SIDE_H = 388;
+    private static final int SIDE_W = 304;
+    private static final int SIDE_H = 398;
 
     private static final int TAB_SINGLE = 0;
     private static final int TAB_MULTI = 1;
@@ -76,7 +78,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     private FormTextButton tabHistoryBtn;
 
     private FormLabel qolLabel;
-    private FormLabel partnerLabel;
+    private FormFairTypeLabel partnerLabel;
     private FormLabel chanceLabel;
     private FormContentBox mainContentBox;
     private FormFairTypeLabel statusLabel;
@@ -113,6 +115,23 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
             trimmed = trimmed.substring(1, trimmed.length() - 1).trim();
         }
         return trimmed;
+    }
+
+    public static boolean isGoodEnchantment(ItemEnchantment ench) {
+        if (ench == null || ench.getID() == 0) {
+            return false;
+        }
+        for (ModifierTooltip tip : ench.getModifierTooltips()) {
+            if (tip != null && tip.sign > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int calcButtonWidth(String text, FormInputSize size, int minW, int maxW) {
+        int textW = FontManager.bit.getWidthCeil(text != null ? text : "", size.getFontOptions());
+        return Math.max(minW, Math.min(maxW, textW + 16));
     }
 
     @Override
@@ -164,7 +183,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         ));
         this.tabHistoryBtn.onClicked(e -> switchTab(TAB_HISTORY));
 
-        // Live Quality of Life, Partner, and Probability header
+        // Live Quality of Life, Partner (word-wrapping for all 4 languages), and Probability header
         this.qolLabel = this.sideForm.addComponent(new FormLabel(
                 "",
                 new FontOptions(12).color(new Color(40, 32, 24)),
@@ -174,27 +193,27 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 SIDE_W - 24
         ));
 
-        this.partnerLabel = this.sideForm.addComponent(new FormLabel(
-                "",
+        this.partnerLabel = this.sideForm.addComponent(new FormFairTypeLabel(
+                new StaticMessage(""),
                 new FontOptions(11).color(new Color(172, 24, 96)),
-                FormLabel.ALIGN_LEFT,
+                FairType.TextAlign.LEFT,
                 12,
-                71,
-                SIDE_W - 24
+                71
         ));
+        this.partnerLabel.setMaxWidth(SIDE_W - 24);
 
         this.chanceLabel = this.sideForm.addComponent(new FormLabel(
                 "",
                 new FontOptions(13).color(new Color(18, 118, 42)),
                 FormLabel.ALIGN_LEFT,
                 12,
-                86,
+                96,
                 SIDE_W - 24
         ));
 
         // Main scrollable content area shared by the 3 tabs
         this.mainContentBox = this.sideForm.addComponent(
-                new FormContentBox(12, 106, SIDE_W - 24, 190, GameBackground.form)
+                new FormContentBox(12, 116, SIDE_W - 24, 190, GameBackground.form)
         );
 
         // Word-wrapping status label
@@ -203,7 +222,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 new FontOptions(12).color(new Color(38, 30, 22)),
                 FairType.TextAlign.CENTER,
                 SIDE_W / 2,
-                302
+                312
         ));
         this.statusLabel.setMaxWidth(SIDE_W - 24);
 
@@ -211,7 +230,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         this.startStopBtn = this.sideForm.addComponent(new FormTextButton(
                 Localization.translate("autoenchant", "start"),
                 12,
-                344,
+                354,
                 SIDE_W - 24,
                 FormInputSize.SIZE_32,
                 ButtonColor.GREEN
@@ -456,7 +475,53 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
 
     private void buildMultiTargetTab(InventoryItem item, int innerW) {
         List<ItemEnchantment> list = getSortedValidEnchantments(item);
-        int y = 6;
+
+        // Top utility row: [All Good] + [Clear] with dynamic widths measured from localized text
+        String goodText = Localization.translate("autoenchant", "allgood");
+        String clearText = Localization.translate("autoenchant", "clearhistory");
+        int clearW = calcButtonWidth(clearText, FormInputSize.SIZE_16, 52, innerW / 2 - 4);
+        int goodW = Math.max(60, innerW - clearW - 8);
+
+        FormTextButton allGoodBtn = this.mainContentBox.addComponent(new FormTextButton(
+                goodText,
+                2,
+                4,
+                goodW,
+                FormInputSize.SIZE_16,
+                ButtonColor.BASE
+        ));
+        allGoodBtn.onClicked(e -> {
+            if (this.isAutoRunning) {
+                return;
+            }
+            this.selectedMultiIDs.clear();
+            for (ItemEnchantment ench : list) {
+                if (isGoodEnchantment(ench)) {
+                    this.selectedMultiIDs.add(ench.getID());
+                }
+            }
+            setStatusText("");
+            rebuildActiveTabContent(item);
+        });
+
+        FormTextButton clearChecksBtn = this.mainContentBox.addComponent(new FormTextButton(
+                clearText,
+                6 + goodW,
+                4,
+                clearW,
+                FormInputSize.SIZE_16,
+                ButtonColor.BASE
+        ));
+        clearChecksBtn.onClicked(e -> {
+            if (this.isAutoRunning) {
+                return;
+            }
+            this.selectedMultiIDs.clear();
+            setStatusText("");
+            rebuildActiveTabContent(item);
+        });
+
+        int y = 28;
         for (final ItemEnchantment ench : list) {
             final int id = ench.getID();
             boolean checked = this.selectedMultiIDs.contains(id);
@@ -493,6 +558,9 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
 
     private void buildHistoryTab(int innerW) {
         int y = 4;
+        String clearText = Localization.translate("autoenchant", "clearhistory");
+        int clearW = calcButtonWidth(clearText, FormInputSize.SIZE_16, 52, innerW / 2);
+
         String summary = Localization.translate("autoenchant", "rolls", "count", this.sessionRolls)
                 + "  |  "
                 + Localization.translate("autoenchant", "spent", "coins", this.sessionCoinsSpent);
@@ -501,16 +569,16 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 new FontOptions(12).color(new Color(32, 24, 18)),
                 FormLabel.ALIGN_LEFT,
                 4,
-                y + 3,
-                innerW - 66
+                y + 2,
+                Math.max(60, innerW - clearW - 10)
         ));
 
         FormTextButton clearBtn = this.mainContentBox.addComponent(new FormTextButton(
-                Localization.translate("autoenchant", "clearhistory"),
-                innerW - 60,
+                clearText,
+                innerW - clearW - 2,
                 y,
-                58,
-                FormInputSize.SIZE_20,
+                clearW,
+                FormInputSize.SIZE_16,
                 ButtonColor.BASE
         ));
         clearBtn.onClicked(e -> {
@@ -564,7 +632,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         boolean partner = this.container.isPartnerMage();
         int effQoL = this.container.getEffectiveQoL();
         this.qolLabel.setText(Localization.translate("autoenchant", "qol", "qol", effQoL));
-        this.partnerLabel.setText(partner ? Localization.translate("autoenchant", "partnerbonus") : "");
+        this.partnerLabel.setText(new StaticMessage(partner ? Localization.translate("autoenchant", "partnerbonus") : ""));
 
         Set<Integer> targets = getActiveTargets();
         if (item == null || targets.isEmpty()) {
