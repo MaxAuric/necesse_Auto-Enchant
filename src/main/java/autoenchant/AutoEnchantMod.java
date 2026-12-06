@@ -1,8 +1,11 @@
 package autoenchant;
 
+import autoenchant.commands.AutoEnchantClientCommand;
+import autoenchant.config.AutoEnchantClientPrefs;
 import autoenchant.containers.AutoEnchantMageContainer;
 import autoenchant.containers.AutoEnchantMageContainerForm;
 import autoenchant.containers.AutoEnchantResultEvent;
+import necesse.engine.commands.CommandsManager;
 import necesse.engine.modLoader.annotations.ModEntry;
 import necesse.engine.network.PacketReader;
 import necesse.engine.registries.ContainerRegistry;
@@ -17,6 +20,7 @@ public class AutoEnchantMod {
 
     public void init() {
         System.out.println("[Auto Enchant] Mod initialized for Necesse 1.4.0!");
+        AutoEnchantClientPrefs.load();
 
         ContainerEventRegistry.registerUpdate(AutoEnchantResultEvent.class);
 
@@ -40,6 +44,6 @@ public class AutoEnchantMod {
     }
 
     public void postInit() {
-        // Phase 3+ UI & dialogue extensions
+        CommandsManager.registerClientCommand(new AutoEnchantClientCommand());
     }
 }

@@ -19,6 +19,15 @@ nohistory=Aún no hay intentos de encantamiento.
 clearhistory=Limpiar
 selectmulti=Marca 1 o más encantamientos
 allgood=Todos buenos
+stateon=ACTIVADO
+stateoff=OCULTO
+cmdstatus=Auto Enchant UI -> Diálogos: <dialogue> | Historial: <history> (usa /autoenchant minimal|dialogue|history)
+cmdminimalon=Modo minimalista ACTIVADO (diálogos e historial ocultos).
+cmdminimaloff=Modo minimalista DESACTIVADO (diálogos e historial visibles).
+cmddialogueon=Diálogos reactivos del Mago activados.
+cmddialogueoff=Diálogos reactivos del Mago ocultos.
+cmdhistoryon=Pestaña de Historial activada.
+cmdhistoryoff=Pestaña de Historial oculta.
 
 [autoenchantdlg]
 lucky_norm_1=¡Por las barbas arcanas! ¡Casi a la primera, hoy estás tocado por la fortuna!

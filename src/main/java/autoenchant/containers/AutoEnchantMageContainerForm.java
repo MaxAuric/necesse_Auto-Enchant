@@ -1,5 +1,6 @@
 package autoenchant.containers;
 
+import autoenchant.config.AutoEnchantClientPrefs;
 import autoenchant.logic.AutoEnchantMath;
 import autoenchant.logic.MageDialogueManager;
 import necesse.engine.gameLoop.tickManager.TickManager;
@@ -253,7 +254,9 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         ));
 
         int tabGap = 4;
-        int tabW = (SIDE_W - 24 - tabGap * 2) / 3;
+        boolean showHistoryTab = AutoEnchantClientPrefs.showHistory;
+        int tabCount = showHistoryTab ? 3 : 2;
+        int tabW = (SIDE_W - 24 - tabGap * (tabCount - 1)) / tabCount;
         this.tabSingleBtn = this.sideForm.addComponent(new FormTextButton(
                 Localization.translate("autoenchant", "tabsingle"),
                 12,
@@ -274,15 +277,19 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         ));
         this.tabMultiBtn.onClicked(e -> switchTab(TAB_MULTI));
 
-        this.tabHistoryBtn = this.sideForm.addComponent(new FormTextButton(
-                Localization.translate("autoenchant", "tabhistory"),
-                12 + (tabW + tabGap) * 2,
-                30,
-                tabW,
-                FormInputSize.SIZE_20,
-                ButtonColor.BASE
-        ));
-        this.tabHistoryBtn.onClicked(e -> switchTab(TAB_HISTORY));
+        if (showHistoryTab) {
+            this.tabHistoryBtn = this.sideForm.addComponent(new FormTextButton(
+                    Localization.translate("autoenchant", "tabhistory"),
+                    12 + (tabW + tabGap) * 2,
+                    30,
+                    tabW,
+                    FormInputSize.SIZE_20,
+                    ButtonColor.BASE
+            ));
+            this.tabHistoryBtn.onClicked(e -> switchTab(TAB_HISTORY));
+        } else {
+            this.tabHistoryBtn = null;
+        }
 
         this.qolLabel = this.sideForm.addComponent(new FormLabel(
                 "",
@@ -385,7 +392,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     }
 
     private void showMageDialogue(MageDialogueManager.Reaction reaction) {
-        if (reaction == null || reaction.text == null || reaction.text.isEmpty()) {
+        if (!AutoEnchantClientPrefs.showDialogues || reaction == null || reaction.text == null || reaction.text.isEmpty()) {
             return;
         }
         this.activeExpression = reaction.expression != null ? reaction.expression : Expression.HAPPY;
@@ -400,13 +407,18 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     }
 
     private void switchTab(int newTab) {
+        if (newTab == TAB_HISTORY && !AutoEnchantClientPrefs.showHistory) {
+            return;
+        }
         if (this.activeTab == newTab) {
             return;
         }
         this.activeTab = newTab;
         this.tabSingleBtn.color = (newTab == TAB_SINGLE) ? ButtonColor.GREEN : ButtonColor.BASE;
         this.tabMultiBtn.color = (newTab == TAB_MULTI) ? ButtonColor.GREEN : ButtonColor.BASE;
-        this.tabHistoryBtn.color = (newTab == TAB_HISTORY) ? ButtonColor.GREEN : ButtonColor.BASE;
+        if (this.tabHistoryBtn != null) {
+            this.tabHistoryBtn.color = (newTab == TAB_HISTORY) ? ButtonColor.GREEN : ButtonColor.BASE;
+        }
         if (!this.isAutoRunning) {
             setStatusText("");
         }
@@ -528,7 +540,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
             positionSideForms();
             syncSlotAndPanel();
             this.sideForm.draw(tickManager, perspective, renderBox);
-            if (this.dialogueVisible && this.dialogueForm != null) {
+            if (AutoEnchantClientPrefs.showDialogues && this.dialogueVisible && this.dialogueForm != null) {
                 this.dialogueForm.draw(tickManager, perspective, renderBox);
             }
         }
