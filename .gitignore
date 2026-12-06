@@ -1,0 +1,22 @@
+# Gradle & Build
+.gradle/
+build/
+out/
+bin/
+
+# Necesse Dev / Steam
+steam_appid.txt
+mods/
+*.log
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
