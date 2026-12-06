@@ -2,10 +2,13 @@ package autoenchant.containers;
 
 import autoenchant.logic.AutoEnchantMath;
 import necesse.engine.gameLoop.tickManager.TickManager;
+import necesse.engine.input.InputEvent;
+import necesse.engine.input.controller.ControllerEvent;
 import necesse.engine.localization.Localization;
 import necesse.engine.network.client.Client;
 import necesse.engine.registries.EnchantmentRegistry;
 import necesse.engine.window.GameWindow;
+import necesse.engine.window.WindowManager;
 import necesse.entity.mobs.PlayerMob;
 import necesse.gfx.GameBackground;
 import necesse.gfx.forms.Form;
@@ -34,14 +37,14 @@ import java.util.Set;
 /**
  * Extended MageContainerForm attaching the Auto-Enchant side panel to the right of
  * the Mage's Enchant form.
- * Phase 2 provides single-target selection, live QoL/Partner/chance readout, and the
- * Auto-Enchant / Stop controls to verify all server mechanics in-game.
- * Phase 3 will expand this panel into the full 3-tab UI (Target, Multiple, History).
+ * Because MageContainerForm extends FormSwitcher (which only draws/routes input to its
+ * single active child), we manage sideForm directly alongside enchantForm and forward
+ * draw, input, controller, hitbox, and dispose calls whenever enchantForm is active.
  */
 public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantMageContainer> {
 
-    private static final int SIDE_W = 248;
-    private static final int SIDE_H = 310;
+    private static final int SIDE_W = 252;
+    private static final int SIDE_H = 316;
 
     private Form sideForm;
     private FormLabel qolLabel;
@@ -58,7 +61,6 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
 
     public AutoEnchantMageContainerForm(Client client, AutoEnchantMageContainer container) {
         super(client, container);
-
         container.onEvent(AutoEnchantResultEvent.class, this::handleAutoResult);
     }
 
@@ -66,8 +68,8 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     protected void init() {
         super.init();
 
-        this.sideForm = this.addComponent(new Form("autoEnchantSide", SIDE_W, SIDE_H));
-        this.sideForm.setHidden(true);
+        // Managed alongside enchantForm (NOT added to FormSwitcher's mutually-exclusive list)
+        this.sideForm = new Form("autoEnchantSide", SIDE_W, SIDE_H);
 
         this.sideForm.addComponent(new FormLabel(
                 Localization.translate("autoenchant", "title"),
@@ -92,7 +94,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 new FontOptions(11).color(new Color(255, 160, 200)),
                 FormLabel.ALIGN_LEFT,
                 10,
-                44,
+                45,
                 SIDE_W - 20
         ));
 
@@ -106,7 +108,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         ));
 
         this.enchantListBox = this.sideForm.addComponent(
-                new FormContentBox(10, 78, SIDE_W - 20, 162, GameBackground.form)
+                new FormContentBox(10, 78, SIDE_W - 20, 166, GameBackground.form)
         );
 
         this.statusLabel = this.sideForm.addComponent(new FormLabel(
@@ -114,14 +116,14 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 new FontOptions(12).color(new Color(220, 220, 220)),
                 FormLabel.ALIGN_MID,
                 SIDE_W / 2,
-                246,
+                250,
                 SIDE_W - 16
         ));
 
         this.startStopBtn = this.sideForm.addComponent(new FormTextButton(
                 Localization.translate("autoenchant", "start"),
                 10,
-                268,
+                272,
                 SIDE_W - 20,
                 FormInputSize.SIZE_32,
                 ButtonColor.GREEN
@@ -137,35 +139,86 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
             }
         });
 
+        rebuildEnchantmentList(null);
         positionSideForm();
+    }
+
+    private boolean isEnchantPanelActive() {
+        return this.sideForm != null && this.enchantForm != null && this.isCurrent(this.enchantForm);
     }
 
     private void positionSideForm() {
         if (this.sideForm != null && this.enchantForm != null) {
-            this.sideForm.setPosition(
-                    this.enchantForm.getX() + this.enchantForm.getWidth() + 8,
-                    this.enchantForm.getY()
-            );
+            int desiredX = this.enchantForm.getX() + this.enchantForm.getWidth() + 8;
+            int desiredY = this.enchantForm.getY();
+            GameWindow win = WindowManager.getWindow();
+            if (win != null) {
+                int maxX = Math.max(8, win.getHudWidth() - SIDE_W - 8);
+                desiredX = Math.min(desiredX, maxX);
+            }
+            this.sideForm.setPosition(desiredX, desiredY);
         }
     }
 
     @Override
     public void onWindowResized(GameWindow window) {
         super.onWindowResized(window);
+        if (this.sideForm != null) {
+            this.sideForm.onWindowResized(window);
+        }
         positionSideForm();
     }
 
     @Override
-    public void draw(TickManager tickManager, PlayerMob perspective, Rectangle renderBox) {
-        boolean enchantVisible = this.enchantForm != null && !this.enchantForm.isHidden() && this.isCurrent(this.enchantForm);
-        if (this.sideForm != null) {
-            this.sideForm.setHidden(!enchantVisible);
-            if (enchantVisible) {
-                positionSideForm();
-                syncSlotAndPanel();
-            }
+    public void handleInputEvent(InputEvent event, TickManager tickManager, PlayerMob perspective) {
+        if (isEnchantPanelActive()) {
+            positionSideForm();
+            this.sideForm.handleInputEvent(event, tickManager, perspective);
         }
+        super.handleInputEvent(event, tickManager, perspective);
+    }
+
+    @Override
+    public void handleControllerEvent(ControllerEvent event, TickManager tickManager, PlayerMob perspective) {
+        if (isEnchantPanelActive()) {
+            this.sideForm.handleControllerEvent(event, tickManager, perspective);
+        }
+        super.handleControllerEvent(event, tickManager, perspective);
+    }
+
+    @Override
+    public boolean isMouseOver(InputEvent event) {
+        if (isEnchantPanelActive() && this.sideForm.isMouseOver(event)) {
+            return true;
+        }
+        return super.isMouseOver(event);
+    }
+
+    @Override
+    public List<Rectangle> getHitboxes() {
+        List<Rectangle> boxes = new ArrayList<>(super.getHitboxes());
+        if (isEnchantPanelActive()) {
+            boxes.addAll(this.sideForm.getHitboxes());
+        }
+        return boxes;
+    }
+
+    @Override
+    public void draw(TickManager tickManager, PlayerMob perspective, Rectangle renderBox) {
         super.draw(tickManager, perspective, renderBox);
+        if (isEnchantPanelActive()) {
+            positionSideForm();
+            syncSlotAndPanel();
+            this.sideForm.draw(tickManager, perspective, renderBox);
+        }
+    }
+
+    @Override
+    public void dispose() {
+        if (this.sideForm != null) {
+            this.sideForm.dispose();
+        }
+        super.dispose();
     }
 
     private void syncSlotAndPanel() {

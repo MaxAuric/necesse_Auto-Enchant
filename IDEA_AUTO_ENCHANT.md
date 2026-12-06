@@ -73,7 +73,9 @@ Sea `p_base` la probabilidad nativa del encantamiento seleccionado (o la suma de
 - **Condición de carrera / reroll extra en multijugador:** Todo el bucle corre de forma autoritativa en el servidor (1 tirada por segundo en `tick()`), deteniéndose en el mismo instante en que acierta el encantamiento objetivo.
 - **Cambio o retiro del ítem durante el proceso:** Si el jugador saca el ítem o pone otro en `ENCHANT_SLOT`, el servidor cancela inmediatamente el auto-encantamiento y el panel actualiza la lista de encantamientos válidos.
 - **Ítem que ya tiene el encantamiento elegido:** Bloquear el inicio de Auto-Encantar si el encantamiento actual ya está en los objetivos seleccionados.
-- **Mago salvaje / sin asentamiento:** Si `settlerQualityOfLife == 0` y no tiene romance, funciona sin crashear usando `p_base`.
+- **Mago de poblado (aldea NPC) vs. Mago colono (en asentamiento del jugador):**
+  - **Mago de poblado:** Funciona con sus probabilidades nativas base (`QoL = 0`, sin bonus de pareja ni escalado de QoL), pero **con todo nuestro agregado de Auto-Encantar** (panel lateral, selección, historial y diálogos).
+  - **Mago colono en tu asentamiento:** Además del Auto-Encantado, aplica el **escalado de suerte por Calidad de Vida (`QoL 6..14` → `15` garantizado)** y los **bonus de Pareja Mago** si tienes romance con él.
 - **Compatibilidad con otros mods:** Al leer `Enchantable.getValidEnchantmentIDs(item)` y `EnchantmentRegistry`, cualquier arma/herramienta/accesorio o encantamiento de otro mod aparece y funciona automáticamente.
 - **Detección de clase de ítem para diálogos reactivos:** Se clasifica consultando los 6 pools nativos de `EnchantmentRegistry` (`meleeItemEnchantments`, `rangedItemEnchantments`, `magicItemEnchantments`, `summonItemEnchantments`, `toolDamageEnchantments`, `equipmentEnchantments`), con fallback genérico para ítems especiales.
 
