@@ -1,6 +1,7 @@
 package autoenchant.containers;
 
 import autoenchant.logic.AutoEnchantMath;
+import autoenchant.logic.MageDialogueManager;
 import necesse.engine.gameLoop.tickManager.TickManager;
 import necesse.engine.input.InputEvent;
 import necesse.engine.input.controller.ControllerEvent;
@@ -96,6 +97,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     private int sessionCoinsSpent = 0;
     private String lastMageReaction = "";
     private final LinkedList<HistoryEntry> historyLog = new LinkedList<>();
+    private final MageDialogueManager dialogueManager = new MageDialogueManager();
 
     public AutoEnchantMageContainerForm(Client client, AutoEnchantMageContainer container) {
         super(client, container);
@@ -693,11 +695,22 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 ? (" [" + Localization.translate("autoenchant", "freeroll") + "]")
                 : (event.costPaid > 0 ? (" (-" + event.costPaid + ")") : "");
 
+        InventoryItem slotItem = this.container.getSlot(this.container.ENCHANT_SLOT).getItem();
+        String reaction = this.dialogueManager.getReactionForEvent(event, slotItem, this.container.isPartnerMage());
+        if (reaction != null && !reaction.isEmpty()) {
+            this.lastMageReaction = "\"" + reaction + "\"";
+        }
+
         switch (event.status) {
             case AutoEnchantResultEvent.STATUS_ROLL_CONTINUE:
                 this.sessionRolls++;
                 this.sessionCoinsSpent += event.costPaid;
-                setStatusText("#" + event.totalRolls + ": " + enchName + costPart);
+                if (reaction != null && !reaction.isEmpty()) {
+                    setStatusText("\"" + reaction + "\"");
+                    pushHistory("  -> \"" + reaction + "\"", new Color(98, 34, 132));
+                } else {
+                    setStatusText("#" + event.totalRolls + ": " + enchName + costPart);
+                }
                 pushHistory(
                         "#" + this.sessionRolls + "  " + enchName + costPart,
                         event.wasFreeRoll ? new Color(172, 24, 96) : new Color(40, 32, 24)
@@ -707,7 +720,12 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 this.isAutoRunning = false;
                 this.sessionRolls++;
                 this.sessionCoinsSpent += event.costPaid;
-                setStatusText("#" + event.totalRolls + " OK: " + enchName + costPart);
+                setStatusText(reaction != null && !reaction.isEmpty()
+                        ? ("\"" + reaction + "\"")
+                        : ("#" + event.totalRolls + " OK: " + enchName + costPart));
+                if (reaction != null && !reaction.isEmpty()) {
+                    pushHistory("  -> \"" + reaction + "\"", new Color(98, 34, 132));
+                }
                 pushHistory(
                         "#" + this.sessionRolls + "  " + enchName + costPart + "  [OK]",
                         new Color(18, 118, 42)
@@ -715,7 +733,12 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 break;
             case AutoEnchantResultEvent.STATUS_STOPPED_MANUAL:
                 this.isAutoRunning = false;
-                setStatusText(Localization.translate("autoenchant", "rolls", "count", event.totalRolls));
+                setStatusText(reaction != null && !reaction.isEmpty()
+                        ? ("\"" + reaction + "\"")
+                        : Localization.translate("autoenchant", "rolls", "count", event.totalRolls));
+                if (reaction != null && !reaction.isEmpty()) {
+                    pushHistory("  -> \"" + reaction + "\"", new Color(98, 34, 132));
+                }
                 pushHistory(
                         "— " + Localization.translate("autoenchant", "stop") + " (" + event.totalRolls + ")",
                         new Color(110, 82, 34)
@@ -723,7 +746,12 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 break;
             case AutoEnchantResultEvent.STATUS_STOPPED_NO_COINS:
                 this.isAutoRunning = false;
-                setStatusText(Localization.translate("autoenchant", "nocoins"));
+                setStatusText(reaction != null && !reaction.isEmpty()
+                        ? ("\"" + reaction + "\"")
+                        : Localization.translate("autoenchant", "nocoins"));
+                if (reaction != null && !reaction.isEmpty()) {
+                    pushHistory("  -> \"" + reaction + "\"", new Color(98, 34, 132));
+                }
                 pushHistory(
                         "— " + Localization.translate("autoenchant", "nocoins"),
                         new Color(178, 28, 32)

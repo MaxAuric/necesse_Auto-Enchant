@@ -32,17 +32,17 @@ Checklist vivo de desarrollo por fases. Al completar cada fase se compila (`buil
   - [x] **`Múltiple`:** Lista scrolleable con checkboxes para marcar 2+ encantamientos aceptables.
   - [x] **`Historial`:** Lista scrolleable con los intentos de la sesión, contador de intentos/monedas gastadas y zona de reacciones del Mago.
 - [x] Mostrar en vivo el **QoL efectivo**, icono/indicador si el Mago es tu **Pareja**, y el **`%` exacto por intento** (o **"100% Garantizado"**).
-- [ ] **Prueba in-game:** Probar las 3 pestañas, cambio de ítems (espada, arco, varita, pico, accesorio), parada automática al acertar, parada manual y falta de monedas.
+- [x] **Prueba in-game:** Probar las 3 pestañas, cambio de ítems (espada, arco, varita, pico, accesorio), parada automática al acertar, parada manual y falta de monedas.
 
 ---
 
 ## Fase 4 — Sistema de Diálogos y Reactividad por Clase (Español)
-- [ ] Implementar `MageDialogueManager` con todas las variantes en Español de `DIALOGOS_AUTO_ENCHANT.md`:
-  - [ ] Éxito con mucha suerte (1–3), estándar (4–12) y difícil (13+) — Normal / Pareja.
-  - [ ] Racha de mala suerte (10+ / 20+), parada manual y sin monedas — Normal / Pareja.
-  - [ ] Intento gratis exclusivo de Pareja (`10%`) y Garantizado (`QoL ≥ 15`).
-  - [ ] Reactividad por clase cuando sale un encantamiento negativo/malo (Melee, Ranged, Magic, Summon, Herramientas y Accesorios).
-- [ ] Integrar los diálogos limpiamente en la pestaña **Historial** (y opcionalmente en el encabezado/bocadillo del panel sin spammear el chat).
+- [x] Implementar `MageDialogueManager` con todas las variantes en Español de `DIALOGOS_AUTO_ENCHANT.md`:
+  - [x] Éxito con mucha suerte (1–3), estándar (4–12) y difícil (13+) — Normal / Pareja.
+  - [x] Racha de mala suerte (10+ / 20+), parada manual y sin monedas — Normal / Pareja.
+  - [x] Intento gratis exclusivo de Pareja (`10%`) y Garantizado (`QoL ≥ 15`).
+  - [x] Reactividad por clase cuando sale un encantamiento negativo/malo (Melee, Ranged, Magic, Summon, Herramientas y Accesorios).
+- [x] Integrar los diálogos limpiamente en la pestaña **Historial** (y opcionalmente en el encabezado/bocadillo del panel sin spammear el chat).
 - [ ] **Prueba in-game:** Verificar disparadores con distintas clases de ítems, Mago normal vs. Mago pareja, parada manual, sin oro y QoL 15.
 
 ---

@@ -19,3 +19,113 @@ nohistory=Aún no hay intentos de encantamiento.
 clearhistory=Limpiar
 selectmulti=Marca 1 o más encantamientos
 allgood=Todos buenos
+
+[autoenchantdlg]
+lucky_norm_1=¡Por las barbas arcanas! ¡Casi a la primera, hoy estás tocado por la fortuna!
+lucky_norm_2=¿Viste eso? Ni siquiera llegué a calentar la varita y ya salió perfecto.
+lucky_norm_3=Qué suerte absurda... deberías ir a abrir cofres hoy mismo.
+lucky_norm_4=Rara vez el flujo mágico coopera tan rápido. ¡Disfrútalo!
+lucky_norm_5=¡Impresionante! Eso suele costar una pequeña fortuna y tú lo sacaste en nada.
+
+lucky_part_1=¡Mira qué rápido salió! Sabía que juntos tenemos la mejor suerte del mundo.
+lucky_part_2=¿Ves? Cuando trabajamos codo a codo hasta la magia nos sonríe, cariño.
+lucky_part_3=¡En tan pocos intentos! Aunque admito que disfruto tenerte cerca un rato más.
+lucky_part_4=Un toque de magia, una pizca de suerte y todo mi cariño. ¡Listo para ti!
+lucky_part_5=¡Qué maravilla! Prometo no cobrar de más por presumir de lo bien que salió.
+
+std_norm_1=¡Listo! Exactamente lo que pedías, ni un rasguño de más.
+std_norm_2=Costó un par de chispazos, pero ahí tienes tu encantamiento.
+std_norm_3=Trabajo impecable. La magia no miente cuando se le tiene paciencia.
+std_norm_4=¡Hecho! Ahora sí que ese equipo da miedo.
+std_norm_5=Un precio justo para un resultado excelente. ¡Buena caza!
+
+std_part_1=¡Ahí está! Quedó precioso, justo como te gusta.
+std_part_2=Costó unos cuantos intentos, pero por ti siempre pongo el doble de esmero.
+std_part_3=¡Por fin! Cuídate mucho cuando salgas a probarlo, ¿sí?
+std_part_4=Listo, mi amor. Con esto nadie te va a poder hacer frente.
+std_part_5=Un poco de paciencia y quedó brillante. Todo tuyo.
+
+hard_norm_1=¡POR FIN! Empezaba a pensar que tu objeto estaba maldito...
+hard_norm_2=Uf... me duelen los brazos de tanto agitar el bastón, pero lo logramos.
+hard_norm_3=Tardó una eternidad, pero nadie podrá decir que no lo intentamos con ganas.
+hard_norm_4=¡Al fin cedió el hechizo! Eso sí que fue terco.
+hard_norm_5=Me dejaste sin aliento y casi sin maná, ¡pero ahí lo tienes!
+
+hard_part_1=¡Por fin salió! Ya me sentía fatal viendo cómo se resistía, cariño.
+hard_part_2=Uf, qué objeto más terco... pero por ti lo habría intentado cien veces más.
+hard_part_3=¡Lo logramos! Ven, descansa un segundo después de semejante racha.
+hard_part_4=Casi me quedo sin voz recitando conjuros, ¡pero todo sea por verte sonreír!
+hard_part_5=¡Al fin! Prometo que el próximo equipo que traigas saldrá a la primera.
+
+badluck_norm_1=Mmm... la suerte hoy no está de tu lado, ¿eh?
+badluck_norm_2=Tantos intentos y sigue terco... el universo te está probando.
+badluck_norm_3=Oye, yo sigo encantando si quieres, pero tu bolsillo está sufriendo.
+badluck_norm_4=Esto ya parece una broma cósmica. ¡Vamos, magia, coopera!
+badluck_norm_5=Qué racha tan brutal... seguro que a la próxima sale... o eso espero.
+
+badluck_part_1=Ay, cariño, qué mala suerte estamos teniendo hoy... no te rindas.
+badluck_part_2=Tranquilo, respira hondo. A veces la magia es caprichosa, ya va a salir.
+badluck_part_3=Me duele verte gastar tanto... ojalá pudiera forzar el resultado con las manos.
+badluck_part_4=¡Maldito hechizo rebelde! Déjame concentrarme un poco más por ti.
+badluck_part_5=Si esto sigue así te voy a invitar a cenar para compensar esta racha.
+
+manual_norm_1=¿Paramos aquí? Sabia decisión, mejor guardar algo de oro.
+manual_norm_2=Entendido, detengo el ritual. Cuando quieras retomamos.
+manual_norm_3=A veces retirarse a tiempo es la verdadera sabiduría arcana.
+manual_norm_4=Perfecto, lo dejamos así por ahora. Tu bolsillo te lo agradece.
+
+manual_part_1=¿Lo dejamos por ahora? Bien pensado, ya probaremos otro día con más calma.
+manual_part_2=Claro, cariño, paro de inmediato. No hace falta gastar todo hoy.
+manual_part_3=Descansa un poco, yo estaré aquí siempre que quieras volver a intentarlo.
+manual_part_4=Buena pausa. Además, ese encantamiento que quedó tampoco está tan mal.
+
+nocoins_norm_1=Eh... se te acabaron las monedas. ¡La magia no se paga sola!
+nocoins_norm_2=Bolsillos vacíos. Ve a derrotar algún jefe y vuelve con oro fresco.
+nocoins_norm_3=Me encantaría seguir, pero los polvos arcanos están carísimos hoy en día.
+nocoins_norm_4=Sin monedas no hay milagros. ¡Te espero cuando llenes la bolsa!
+
+nocoins_part_1=Ups, te quedaste sin monedas, cariño. Ve a juntar un poco más y seguimos.
+nocoins_part_2=Ojalá pudiera hacértelo todo gratis, pero los reactivos cuestan oro... ¡vuelve pronto!
+nocoins_part_3=Se acabó el presupuesto por hoy. Si quieres vamos juntos a conseguir más monedas.
+nocoins_part_4=Bolsillos vacíos, pero al menos lo intentamos con ganas. ¡Aquí te espero!
+
+freeroll_part_1=Esta tirada corre por mi cuenta, cariño. ¡Guarda tus monedas!
+freeroll_part_2=Shhh... este intento es un regalito mío, no le digas a los demás colonos.
+freeroll_part_3=Hoy te invito yo este hechizo. ¡A ver si el amor trae suerte!
+freeroll_part_4=No me pagues esta vez, me basta con verte feliz.
+freeroll_part_5=¡Ronda gratis de la casa! Ser la pareja del mago tiene sus ventajas.
+freeroll_part_6=Este encantamiento va sin costo, por ser tú.
+
+guar_norm_1=¡Con una vida tan cómoda aquí, mi magia es pura perfección! Toma lo que pediste.
+guar_norm_2=Estoy en mi mejor momento gracias a esta aldea. ¡Encantamiento perfecto al instante!
+guar_norm_3=Cuando un mago vive como un rey, la suerte sobra: ¡puro dominio arcano!
+guar_norm_4=Sin azar ni errores. Aquí tienes tu encantamiento garantizado.
+
+guar_part_1=Contigo y con esta vida perfecta, mi magia no puede fallar. ¡Todo tuyo, mi amor!
+guar_part_2=Me haces tan feliz que puedo moldear la magia exactamente a tu medida.
+guar_part_3=Cero azar, cien por ciento dedicación para ti. ¡Disfrútalo, cariño!
+guar_part_4=Cuando el corazón está lleno, el hechizo sale perfecto al primer chasquido.
+
+class_melee_1=¿Torpe y pesada? Con eso no vas a cortar ni mantequilla...
+class_melee_2=Uy, esa hoja quedó más lenta que una tortuga. Probemos otra vez.
+class_melee_3=Eso no te sirve de nada en combate cuerpo a cuerpo... ¡qué mala suerte!
+
+class_ranged_1=¿Con esa puntería? Vas a fallar hasta disparándole a un granero...
+class_ranged_2=Uf, ese retroceso quedó horrible. Definitivamente no te conviene.
+class_ranged_3=Mala suerte, con eso tus flechas van a llegar mañana.
+
+class_magic_1=¡Puaj! El flujo de maná salió pésimo, eso no te sirve para nada.
+class_magic_2=Ese hechizo salió turbio y débil... como mago, me ofende verlo así.
+class_magic_3=Mala suerte, ese encantamiento drena más de lo que ayuda.
+
+class_summon_1=Con eso tus invocaciones van a pelear dormidas... qué mala suerte.
+class_summon_2=Uf, tus súbditos merecen algo mucho mejor que eso.
+class_summon_3=Eso debilita el vínculo de invocación. ¡Siguiente intento!
+
+class_tool_1=Con ese filo no vas a picar ni tierra blanda... mala suerte.
+class_tool_2=Eso quedó demasiado lento para minar. Mejor sigamos buscando.
+class_tool_3=¡Qué desastre de herramienta! Dame un segundo que lo arreglo.
+
+class_trinket_1=Pesa demasiado y apenas brilla... eso no te sirve, mala suerte.
+class_trinket_2=Mmm, un accesorio con mal aura es peor que no llevar nada.
+class_trinket_3=Salió defectuoso... definitivamente no te pongas eso.
