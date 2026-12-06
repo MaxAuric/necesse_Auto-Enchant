@@ -5,7 +5,7 @@ plugins {
 // Mod metadata
 project.ext.modID = "maxauric.autoenchant"
 project.ext.modName = "Auto Enchant"
-project.ext.modVersion = "0.1"
+project.ext.modVersion = "1.0"
 project.ext.gameVersion = "1.4.0"
 project.ext.modDescription = "Auto reroll enchanting panel for the Mage with Quality of Life luck scaling, partner mage bonuses, history log, and reactive dialogues."
 project.ext.author = "MaxAuric"

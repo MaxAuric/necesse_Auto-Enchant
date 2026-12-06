@@ -28,3 +28,113 @@ cmddialogueon=Mage reactive dialogues enabled.
 cmddialogueoff=Mage reactive dialogues hidden.
 cmdhistoryon=History tab enabled.
 cmdhistoryoff=History tab hidden.
+
+[autoenchantdlg]
+lucky_norm_1=By the arcane beard! Almost on the first try — fortune smiles on you today!
+lucky_norm_2=Did you see that? I barely warmed up my wand and it came out perfect.
+lucky_norm_3=What absurd luck... you should go open some chests right now.
+lucky_norm_4=Rarely does the magical flow cooperate this fast. Enjoy it!
+lucky_norm_5=Impressive! That usually costs a small fortune, and you nailed it in no time.
+
+lucky_part_1=Look how fast that rolled! I knew together we had the best luck in the world.
+lucky_part_2=See? When we work side by side, even magic smiles on us, darling.
+lucky_part_3=In so few tries! Though I admit I enjoy having you close a little longer.
+lucky_part_4=A touch of magic, a pinch of luck, and all my love. Ready for you!
+lucky_part_5=Wonderful! I promise I won't overcharge just to brag about how well that turned out.
+
+std_norm_1=Done! Exactly what you asked for, not a scratch out of place.
+std_norm_2=Took a couple of sparks, but there's your enchantment.
+std_norm_3=Flawless work. Magic never lies when you show it a little patience.
+std_norm_4=Finished! Now that piece of gear looks downright terrifying.
+std_norm_5=A fair price for an excellent result. Happy hunting!
+
+std_part_1=There it is! Turned out gorgeous, just the way you like it.
+std_part_2=Took a few tries, but for you I always put in twice the care.
+std_part_3=Finally! Take good care of yourself when you go test it out, okay?
+std_part_4=All set, my love. Nobody's going to stand a chance against you now.
+std_part_5=A little patience and it shines bright. All yours.
+
+hard_norm_1=FINALLY! I was starting to think your item was cursed...
+hard_norm_2=Phew... my arms ache from waving this staff so much, but we got it.
+hard_norm_3=That took forever, yet nobody can say we didn't give it our all.
+hard_norm_4=The spell finally gave in! That one sure was stubborn.
+hard_norm_5=You left me breathless and nearly out of mana, but there it is!
+
+hard_part_1=It finally rolled! I was feeling awful watching it resist so much, darling.
+hard_part_2=Phew, what a stubborn item... though for you I'd have tried a hundred times more.
+hard_part_3=We did it! Come on, catch your breath after a streak like that.
+hard_part_4=I nearly lost my voice chanting spells, but anything to see you smile!
+hard_part_5=At last! I promise the next piece of gear you bring will roll on the first try.
+
+badluck_norm_1=Hmm... luck really isn't on your side today, huh?
+badluck_norm_2=So many tries and it's still stubborn... the universe is testing you.
+badluck_norm_3=Hey, I'll keep enchanting if you want, but your coin pouch is suffering.
+badluck_norm_4=This is starting to feel like a cosmic joke. Come on, magic, cooperate!
+badluck_norm_5=What a brutal streak... surely the next one hits... or so I hope.
+
+badluck_part_1=Oh darling, what rotten luck we're having today... don't give up.
+badluck_part_2=Easy now, take a deep breath. Magic can be fickle, it'll come around.
+badluck_part_3=It hurts seeing you spend so much... I wish I could force the result by hand.
+badluck_part_4=Stubborn little spell! Let me focus a bit harder for you.
+badluck_part_5=If this keeps up, I'm treating you to dinner to make up for this streak.
+
+manual_norm_1=Stopping here? Wise choice, better to save some gold.
+manual_norm_2=Understood, halting the ritual. Whenever you want to resume, just say so.
+manual_norm_3=Sometimes knowing when to walk away is true arcane wisdom.
+manual_norm_4=Fair enough, we'll leave it there for now. Your wallet thanks you.
+
+manual_part_1=Calling it a day for now? Good thinking, we can try again another time with a clear head.
+manual_part_2=Of course, darling, stopping right away. No need to spend everything today.
+manual_part_3=Take a little break — I'll be right here whenever you want to try again.
+manual_part_4=Good pause. Besides, the enchantment it landed on isn't half bad either.
+
+nocoins_norm_1=Uh... you ran out of coins. Magic doesn't pay for itself!
+nocoins_norm_2=Empty pockets. Go defeat a boss and come back with fresh gold.
+nocoins_norm_3=I'd love to keep going, but arcane dust is ridiculously pricey these days.
+nocoins_norm_4=No coins, no miracles. I'll be waiting once you refill that pouch!
+
+nocoins_part_1=Oops, you're out of coins, darling. Go gather a bit more and we'll continue.
+nocoins_part_2=I wish I could do it all for free, but the reagents cost gold... come back soon!
+nocoins_part_3=Out of budget for today. If you want, we can go farm more coins together.
+nocoins_part_4=Empty pockets, but at least we gave it a real shot. I'll be waiting right here!
+
+freeroll_part_1=This roll is on me, darling. Keep your coins!
+freeroll_part_2=Shhh... this attempt is a little gift from me, don't tell the other settlers.
+freeroll_part_3=This spell's my treat today. Let's see if love brings luck!
+freeroll_part_4=Don't pay me this time — seeing you happy is more than enough.
+freeroll_part_5=Free round on the house! Being the mage's partner has its perks.
+freeroll_part_6=No charge on this enchantment, just because it's you.
+
+guar_norm_1=Living this comfortably here makes my magic pure perfection! Here's what you asked for.
+guar_norm_2=I'm at my absolute best thanks to this settlement. Perfect enchantment on the spot!
+guar_norm_3=When a mage lives like royalty, luck is optional: pure arcane mastery!
+guar_norm_4=No chance, no mistakes. Here is your guaranteed enchantment.
+
+guar_part_1=With you and this wonderful life, my magic simply can't miss. All yours, my love!
+guar_part_2=You make me so happy I can shape the magic exactly to your wishes.
+guar_part_3=Zero luck, one hundred percent devotion for you. Enjoy it, darling!
+guar_part_4=When the heart is full, the spell lands perfectly at the first snap of my fingers.
+
+class_melee_1=Clumsy and heavy? You wouldn't even slice butter with that...
+class_melee_2=Oof, that blade turned out slower than a turtle. Let's try again.
+class_melee_3=That's no help in melee combat... what rotten luck!
+
+class_ranged_1=With that accuracy? You'd miss the broad side of a barn...
+class_ranged_2=Yikes, that recoil came out awful. Definitely not what you want.
+class_ranged_3=Tough luck — with that, your arrows won't arrive until tomorrow.
+
+class_magic_1=Yuck! The mana flow came out terrible, that won't do you any good.
+class_magic_2=That spell came out murky and weak... as a mage, it offends me to look at.
+class_magic_3=Bad luck, that enchantment drains more than it helps.
+
+class_summon_1=With that, your summons are going to fight half asleep... rough luck.
+class_summon_2=Oof, your minions deserve way better than that.
+class_summon_3=That weakens your summoning bond. Next attempt!
+
+class_tool_1=With an edge like that you won't even mine soft dirt... bad luck.
+class_tool_2=That came out way too slow for mining. Better keep rolling.
+class_tool_3=What a disaster of a tool! Give me a second to fix it.
+
+class_trinket_1=Too heavy and barely shines... not great for you, tough luck.
+class_trinket_2=Hmm, a trinket with a bad aura is worse than wearing nothing at all.
+class_trinket_3=Came out flawed... definitely don't equip that.

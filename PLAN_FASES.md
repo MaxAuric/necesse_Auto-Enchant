@@ -43,12 +43,13 @@ Checklist vivo de desarrollo por fases. Al completar cada fase se compila (`buil
   - [x] Intento gratis exclusivo de Pareja (`10%`) y Garantizado (`QoL ≥ 15`).
   - [x] Reactividad por clase cuando sale un encantamiento negativo/malo (Melee, Ranged, Magic, Summon, Herramientas y Accesorios).
 - [x] Integrar los diálogos limpiamente en la pestaña **Historial** (y opcionalmente en el encabezado/bocadillo del panel sin spammear el chat).
-- [ ] **Prueba in-game:** Verificar disparadores con distintas clases de ítems, Mago normal vs. Mago pareja, parada manual, sin oro y QoL 15.
+- [x] **Prueba in-game:** Verificar disparadores con distintas clases de ítems, Mago normal vs. Mago pareja, parada manual, sin oro y QoL 15.
+- [x] Comando de cliente `/autoenchant [minimal|dialogue|history]` con preferencias locales persistentes por jugador.
 
 ---
 
 ## Fase 5 — Traducción a 4 idiomas, Pruebas LAN y Lanzamiento `v1.0`
-- [ ] Traducir todo el catálogo de `DIALOGOS_AUTO_ENCHANT.md` y textos de UI a **Inglés (`en.lang`)**, **Ruso (`ru.lang`)** y **Chino Simplificado (`zh-CN.lang`)** con auditoría 100% de claves.
+- [x] Traducir todo el catálogo de `DIALOGOS_AUTO_ENCHANT.md` y textos de UI a **Inglés (`en.lang`)**, **Ruso (`ru.lang`)** y **Chino Simplificado (`zh-CN.lang`)** con auditoría 100% de claves (117/117 claves verificadas).
 - [ ] Probar en **Multijugador LAN (`Auth 1` + `Auth 2`)**: dos jugadores usando el mismo Mago, uno siendo pareja y el otro no, sin interferencias de estado ni sobregastos.
-- [ ] Optimizar `preview.png` (`512x512`, `< 1 MB`), actualizar versión a `1.0` y pulir `README.md`.
-- [ ] Compilar `AutoEnchant-1.4.0-1.0.jar`, crear tag `v1.0` en GitHub y preparar descripción BBCode (Español + Inglés + GitHub) para **Steam Workshop**.
+- [x] Optimizar `preview.png` (`512x512`, `< 1 MB`), actualizar versión a `1.0` y pulir `README.md`.
+- [x] Compilar `AutoEnchant-1.4.0-1.0.jar`, crear tag `v1.0` en GitHub y preparar descripción BBCode (Español + Inglés + GitHub) para **Steam Workshop**.
