@@ -1,0 +1,18 @@
+[autoenchant]
+title=Auto Enchant
+tabsingle=Objetivo
+tabmulti=Múltiple
+tabhistory=Historial
+start=Auto-Encantar
+stop=Detener
+chance=Probabilidad: <pct>%
+guaranteed=Garantizado (100%)
+qol=QoL del Mago: <qol>
+partnerbonus=Pareja Mago (+2 QoL, -10% costo, 10% gratis)
+selecthint=Elige un encantamiento
+alreadyhas=El objeto ya tiene el encantamiento objetivo
+nocoins=¡No tienes suficientes monedas!
+rolls=Intentos: <count>
+spent=Gastado: <coins>
+freeroll=GRATIS
+nohistory=Aún no hay intentos de encantamiento.

@@ -1,0 +1,18 @@
+[autoenchant]
+title=Auto Enchant
+tabsingle=Target
+tabmulti=Multiple
+tabhistory=History
+start=Auto Enchant
+stop=Stop
+chance=Chance: <pct>%
+guaranteed=Guaranteed (100%)
+qol=Mage QoL: <qol>
+partnerbonus=Partner Mage (+2 QoL, -10% cost, 10% free)
+selecthint=Select an enchantment
+alreadyhas=Item already has target enchantment
+nocoins=Not enough coins!
+rolls=Rolls: <count>
+spent=Spent: <coins>
+freeroll=FREE
+nohistory=No enchant attempts yet.

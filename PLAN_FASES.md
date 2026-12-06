@@ -5,9 +5,9 @@ Checklist vivo de desarrollo por fases. Al completar cada fase se compila (`buil
 ---
 
 ## Fase 1 — Proyecto base Gradle (`1.4.0`) + 4 idiomas base + Estructura del mod
-- [ ] Crear estructura Gradle (`gradlew`, `gradlew.bat`, `settings.gradle`, `build.gradle`) en `Auto-Enchant/` apuntando a Necesse `1.4.0`.
-- [ ] Configurar metadatos del mod (`maxauric.autoenchant`, `Auto Enchant`, autor `MaxAuric`, `clientside = false`) y preparar `src/main/resources/preview.png`.
-- [ ] Crear clase principal `@ModEntry` (`AutoEnchantMod`) y los 4 archivos de localización base (`en.lang`, `es.lang`, `ru.lang`, `zh-CN.lang`).
+- [x] Crear estructura Gradle (`gradlew`, `gradlew.bat`, `settings.gradle`, `build.gradle`) en `Auto-Enchant/` apuntando a Necesse `1.4.0`.
+- [x] Configurar metadatos del mod (`maxauric.autoenchant`, `Auto Enchant`, autor `MaxAuric`, `clientside = false`) y preparar `src/main/resources/preview.png`.
+- [x] Crear clase principal `@ModEntry` (`AutoEnchantMod`) y los 4 archivos de localización base (`en.lang`, `es.lang`, `ru.lang`, `zh-CN.lang`).
 - [ ] **Prueba in-game:** Confirmar que el mod carga sin errores en Necesse `1.4.0` y aparece correctamente en la lista de Mods.
 
 ---

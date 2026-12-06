@@ -1,0 +1,171 @@
+plugins {
+    id 'java'
+}
+
+// Mod metadata
+project.ext.modID = "maxauric.autoenchant"
+project.ext.modName = "Auto Enchant"
+project.ext.modVersion = "0.1"
+project.ext.gameVersion = "1.4.0"
+project.ext.modDescription = "Auto reroll enchanting panel for the Mage with Quality of Life luck scaling, partner mage bonuses, history log, and reactive dialogues."
+project.ext.author = "MaxAuric"
+
+/**
+ * Both client and server need this mod since auto-enchanting rolls and QoL/romance
+ * luck calculations run authoritatively on the server and sync to the Mage UI.
+ */
+project.ext.clientside = false
+
+// The path to the games install directory, modify this only if the auto-detection fails
+def gameDirectory = getDefaultGamePath()
+
+// =================================================
+// ========== DO NOT EDIT BELOW THIS LINE ==========
+// =================================================
+
+def jarName = "${project.ext.modName.replace(" ", "")}-${project.ext.gameVersion}-${project.ext.modVersion}"
+
+group project.ext.modID
+version project.ext.modVersion
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    libDepends
+}
+
+sourceSets.main.output.resourcesDir = file("build/mod/resources/")
+sourceSets.main.java.getDestinationDirectory().set(file("build/mod/"))
+sourceSets.main.compileClasspath += configurations.libDepends
+def buildLocation = "build/jar/"
+
+compileJava.options.encoding = "UTF-8"
+
+println "Checking for the Necesse.jar inside: ${gameDirectory}"
+if (!file(gameDirectory + "/Necesse.jar").exists()) {
+    throw new Exception("Could not find game install directory. Make sure it is correct in build.gradle file.")
+} else {
+    println "Success"
+}
+
+dependencies {
+    implementation files(gameDirectory + "/Necesse.jar")
+    implementation fileTree(gameDirectory + "/lib/")
+    implementation fileTree("./mods/")
+}
+
+tasks.register('createAppID') {
+    group "necesse"
+    description "Creates steam_appid.txt file"
+
+    doLast {
+        file("steam_appid.txt").text = "1169040"
+    }
+}
+
+tasks.register('createModInfoFile', JavaExec) {
+    group "necesse"
+    description "Creates the mod info file"
+
+    classpath = files(gameDirectory + "/Necesse.jar")
+
+    getMainClass().set("CreateModInfoFile")
+
+    args "-file", "${sourceSets.main.java.getClassesDirectory().get()}/mod.info",
+            "-id", "${project.ext.modID}",
+            "-name", "${project.ext.modName}",
+            "-version", "${project.ext.modVersion}",
+            "-gameVersion", "${project.ext.gameVersion}",
+            "-description", "${project.ext.modDescription}",
+            "-author", "${project.ext.author}",
+            "-clientside", "${project.ext.clientside}",
+            "-dependencies", project.ext.has("modDependencies") ? "[" + project.ext.modDependencies.join(", ") + "]" : "",
+            "-optionalDependencies", project.ext.has("modOptionalDependencies") ? "[" + project.ext.modOptionalDependencies.join(", ") + "]" : ""
+}
+classes.dependsOn("createModInfoFile")
+
+tasks.register('runClient', JavaExec) {
+    group "necesse"
+    description "Run client with current mod"
+    dependsOn "buildModJar", "createAppID"
+
+    classpath = files(gameDirectory + "/Necesse.jar")
+
+    getMainClass().set("StartSteamClient")
+    jvmArgs "-Xms512m", "-Xmx4G", "-XX:+UnlockExperimentalVMOptions", "-XX:+UseG1GC", "-XX:G1NewSizePercent=20", "-XX:G1ReservePercent=20", "-XX:MaxGCPauseMillis=50", "-XX:G1HeapRegionSize=32M"
+    args "-dev", "-mod \"${buildLocation}\""
+}
+
+tasks.register('runDevClient', JavaExec) {
+    group "necesse"
+    description "Run dev client with current mod"
+    dependsOn "buildModJar", "createAppID"
+
+    classpath = files(gameDirectory + "/Necesse.jar")
+
+    getMainClass().set("StartSteamClient")
+    jvmArgs "-Xms512m", "-Xmx4G", "-XX:+UnlockExperimentalVMOptions", "-XX:+UseG1GC", "-XX:G1NewSizePercent=20", "-XX:G1ReservePercent=20", "-XX:MaxGCPauseMillis=50", "-XX:G1HeapRegionSize=32M"
+    args "-dev 1", "-mod \"${buildLocation}\""
+}
+
+tasks.register('runServer', JavaExec) {
+    group "necesse"
+    description "Run server with current mod"
+    dependsOn "buildModJar"
+
+    classpath = files(gameDirectory + "/Server.jar")
+
+    getMainClass().set("StartDesktopServer")
+    jvmArgs "-Xms512m", "-Xmx4G", "-XX:+UnlockExperimentalVMOptions", "-XX:+UseG1GC", "-XX:G1NewSizePercent=20", "-XX:G1ReservePercent=20", "-XX:MaxGCPauseMillis=50", "-XX:G1HeapRegionSize=32M"
+    args "-mod \"${buildLocation}\""
+}
+
+tasks.register('buildModJar', Jar) {
+    group "necesse"
+    description "Generates the mod jar into the build folder"
+    dependsOn "classes", "createModInfoFile"
+
+    doFirst {
+        fileTree(dir: buildLocation).exclude("${jarName}.jar").visit { FileVisitDetails details ->
+            delete details.file
+        }
+    }
+
+    from sourceSets.main.java.getClassesDirectory()
+    from configurations.libDepends.collect { it.isDirectory() ? it : zipTree(it) }
+
+    setArchiveFileName("${jarName}.jar")
+    setDestinationDirectory(file(buildLocation))
+}
+
+enum OS { WINDOWS, MAC, LINUX, UNKNOWN }
+
+def getOS() {
+    def os = System.getProperty("os.name").toLowerCase()
+    println "Detected OS: ${os}"
+
+    if (os.contains("win")) return OS.WINDOWS
+    else if (os.contains("mac") || os.contains("darwin")) return OS.MAC
+    else if (os.contains("untu") || os.contains("nux") || os.contains("nix") || os.contains("bsd")) return OS.LINUX
+    else return OS.UNKNOWN
+}
+
+def getDefaultGamePath() {
+    def homeDir = System.getProperty('user.home')
+
+    switch (getOS()) {
+        case OS.WINDOWS:
+            return "C:/Program Files (x86)/Steam/steamapps/common/Necesse"
+        case OS.MAC:
+            return homeDir + "/Library/Application Support/Steam/steamapps/common/Necesse"
+        default:
+            return homeDir + "/.local/share/Steam/steamapps/common/Necesse"
+    }
+}

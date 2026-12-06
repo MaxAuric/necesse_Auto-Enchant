@@ -1,0 +1,18 @@
+[autoenchant]
+title=Auto Enchant
+tabsingle=Цель
+tabmulti=Несколько
+tabhistory=История
+start=Авто-чары
+stop=Стоп
+chance=Шанс: <pct>%
+guaranteed=Гарантировано (100%)
+qol=Комфорт мага: <qol>
+partnerbonus=Партнёр-маг (+2 QoL, -10% цена, 10% беспл.)
+selecthint=Выберите зачарование
+alreadyhas=На предмете уже есть нужное зачарование
+nocoins=Недостаточно монет!
+rolls=Попытки: <count>
+spent=Потрачено: <coins>
+freeroll=БЕСПЛ.
+nohistory=Попыток зачарования пока нет.
