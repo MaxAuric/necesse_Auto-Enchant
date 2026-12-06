@@ -8,19 +8,19 @@ Checklist vivo de desarrollo por fases. Al completar cada fase se compila (`buil
 - [x] Crear estructura Gradle (`gradlew`, `gradlew.bat`, `settings.gradle`, `build.gradle`) en `Auto-Enchant/` apuntando a Necesse `1.4.0`.
 - [x] Configurar metadatos del mod (`maxauric.autoenchant`, `Auto Enchant`, autor `MaxAuric`, `clientside = false`) y preparar `src/main/resources/preview.png`.
 - [x] Crear clase principal `@ModEntry` (`AutoEnchantMod`) y los 4 archivos de localización base (`en.lang`, `es.lang`, `ru.lang`, `zh-CN.lang`).
-- [ ] **Prueba in-game:** Confirmar que el mod carga sin errores en Necesse `1.4.0` y aparece correctamente en la lista de Mods.
+- [x] **Prueba in-game:** Confirmar que el mod carga sin errores en Necesse `1.4.0` y aparece correctamente en la lista de Mods.
 
 ---
 
 ## Fase 2 — Motor de Auto-Enchant en Servidor + Probabilidad por QoL + Pareja Mago
-- [ ] Implementar cálculo exacto de probabilidad (`AutoEnchantMath`):
-  - [ ] `effectiveQoL = mageQoL + (isPartner ? 2 : 0)`.
-  - [ ] `effectiveQoL <= 5` → `p_base` vanilla real (sin "pity").
-  - [ ] `6 <= effectiveQoL <= 14` → curva progresiva `p_base + ((effectiveQoL - 5) / 10)^1.45 * (0.80 - p_base)`.
-  - [ ] `effectiveQoL >= 15` → **100% garantizado**.
-- [ ] Implementar bonus de **Pareja Mago (Opción C)** consultando `PlayerRomanceManager`: `-10%` costo en monedas, `+2` QoL virtual y `10%` de intento gratis por tirada.
-- [ ] Implementar bucle autoritativo en servidor dentro de `MageContainer` (1 intento cada **1.0 s**), con parada inmediata al acertar objetivo, quedarse sin monedas, retirar/cambiar el ítem, cerrar el menú o pulsar **Detener**.
-- [ ] Registrar acciones y eventos de red para sincronizar estado, intentos, monedas gastadas y QoL/pareja entre servidor y cliente.
+- [x] Implementar cálculo exacto de probabilidad (`AutoEnchantMath`):
+  - [x] `effectiveQoL = mageQoL + (isPartner ? 2 : 0)`.
+  - [x] `effectiveQoL <= 5` → `p_base` vanilla real (sin "pity").
+  - [x] `6 <= effectiveQoL <= 14` → curva progresiva `p_base + ((effectiveQoL - 5) / 10)^1.45 * (0.80 - p_base)`.
+  - [x] `effectiveQoL >= 15` → **100% garantizado**.
+- [x] Implementar bonus de **Pareja Mago (Opción C)** consultando `PlayerRomanceManager`: `-10%` costo en monedas, `+2` QoL virtual y `10%` de intento gratis por tirada.
+- [x] Implementar bucle autoritativo en servidor dentro de `MageContainer` (1 intento cada **1.0 s**), con parada inmediata al acertar objetivo, quedarse sin monedas, retirar/cambiar el ítem, cerrar el menú o pulsar **Detener**.
+- [x] Registrar acciones y eventos de red para sincronizar estado, intentos, monedas gastadas y QoL/pareja entre servidor y cliente.
 - [ ] **Prueba in-game:** Validar con `/setqualityoflife` y `/setromancelevel` que la probabilidad, el 100% garantizado en QoL 15 (o 13 con pareja), el descuento `-10%` y los intentos gratis funcionan sin sobregastos.
 
 ---
