@@ -3,7 +3,7 @@
 - **Nombre del mod:** Auto Enchant
 - **Autor:** MaxAuric
 - **Versión objetivo del juego:** Necesse `1.4.0`
-- **Estado:** Fase de diseño (previo a programación)
+- **Estado:** Diseño cerrado (listo para implementación por fases)
 
 > **Credits & Inspiration:**
 > The core auto-reroll concept is heavily inspired by **Sad Anion's Auto Reforge** mod for Terraria (tModLoader). Adapted and expanded for Necesse with an NPC happiness luck system.
@@ -12,68 +12,82 @@
 
 ## 1. Concepto
 
-**Auto Enchant** mejora la experiencia de encantamiento con el **Mago (`MageHumanMob`)** en **Necesse 1.4.0**, combinando:
-1. **Auto-encantamiento cómodo y seguro (inspirado en *Auto Reforge*):** En lugar de hacer decenas de clicks manuales arriesgándote a dar un click de más y perder el encantamiento que buscabas, eliges tu encantamiento objetivo en un panel lateral scrolleable a la derecha de la ventana del Mago y pulsas **Auto-Encantar**. El mod realiza los rerolls automáticamente y se detiene al instante cuando sale el encantamiento buscado.
-2. **Sistema de Suerte por Felicidad del Mago (novedad propia para Necesse):**
-   - Aprovecha el sistema nativo de felicidad del colono (`settlerHappiness`), que en Necesse sigue sumando puntos incluso más allá del umbral base de `"Extremely Happy"`.
-   - A mayor felicidad del Mago, mayor probabilidad de que salga el encantamiento seleccionado.
-   - Al alcanzar la felicidad máxima optimizada (umbral tope, p. ej. nivel/puntos máximos equivalentes al tope optimizado de `15` / felicidad máxima real del colono — *a confirmar valor exacto en código durante el cierre de diseño*), el encantamiento seleccionado queda **garantizado (100%)** en el reroll (pagando igualmente el costo normal de monedas).
-3. **Probabilidad real (sin sistema gacha / sin "pity"):**
-   - Cada reroll es una tirada probabilística independiente (p. ej., una probabilidad de `1/20` no garantiza que salga al intento 20; puede salir al 1.º o tardar 45 intentos si tienes muy mala suerte, salvo que el Mago alcance el tope máximo garantizado).
-4. **Soporte Multi-idioma desde `v1.0`:**
-   - Español (`es.lang`), Inglés (`en.lang`), Ruso (`ru.lang`) y Chino Simplificado (`zh-CN.lang`).
+**Auto Enchant** renueva la experiencia de encantamiento con el **Mago (`MageHumanMob`)** en **Necesse 1.4.0**, combinando comodidad estilo *Auto Reforge* con un sistema profundo de suerte por **Calidad de Vida (`settlerQualityOfLife`)**, bonus especial por tener al **Mago como Pareja (`PlayerRomanceManager`)** y un catálogo rico de **reacciones y diálogos dinámicos** del Mago.
+
+### Pilares cerrados del diseño
+1. **Panel lateral de 3 pestañas acoplado al Mago (`MageContainerForm`):**
+   - **Pestaña 1 — `Objetivo` (Principal):** Lista scrolleable de todos los encantamientos válidos para el ítem colocado (`Enchantable.getValidEnchantmentIDs`); click en 1 objetivo y pulsar **Auto-Encantar / Detener**.
+   - **Pestaña 2 — `Múltiple` (Conformarse):** Checkboxes para marcar 2 o más encantamientos aceptables (se detiene automáticamente en cuanto salga cualquiera de ellos).
+   - **Pestaña 3 — `Historial`:** Registro en vivo de los intentos de la sesión (encantamiento obtenido en cada tirada, intentos totales, monedas gastadas) + **diálogos reactivos del Mago** (incluyendo suerte, mala suerte, parada manual, sin dinero, intentos gratis y reactividad por clase de ítem).
+2. **Ritmo cómodo de 1 segundo por intento:**
+   - Exactamente **1.0 s** entre rerolls para observar cada resultado, escuchar el sonido y poder pulsar **Detener** en cualquier momento sin pasarse del encantamiento deseado.
+3. **Probabilidad real (sin sistema gacha / sin "pity") + Escalado por Calidad de Vida (`QoL`):**
+   - Cada reroll es una tirada probabilística independiente (p. ej. `5%` no garantiza éxito al intento 20).
+   - A partir de `QoL efectivo 6` hasta `14` aumenta progresivamente la probabilidad del encantamiento elegido; al alcanzar **`QoL efectivo ≥ 15`**, el encantamiento queda **100% garantizado** (pagando el costo normal).
+4. **Bonus de Pareja Mago (Opción C — `PlayerRomanceManager`):**
+   - **`-10%` de descuento extra** en monedas por intento.
+   - **`+2` niveles virtuales de QoL** para el cálculo de suerte (permite alcanzar el 100% garantizado desde `QoL 13`).
+   - **`10%` de probabilidad de intento gratis** en cada reroll (sin cobrar monedas, con diálogos románticos exclusivos).
+   - **Variantes románticas de diálogos** en el Historial para cada disparador.
+5. **Soporte Multi-idioma nativo (4 idiomas):**
+   - Español (`es.lang`), Inglés (`en.lang`), Ruso (`ru.lang`) y Chino Simplificado (`zh-CN.lang`), respaldados por el catálogo maestro en [DIALOGOS_AUTO_ENCHANT.md](DIALOGOS_AUTO_ENCHANT.md).
 
 ---
 
-## 2. Funcionamiento
+## 2. Funcionamiento y Tabla Exacta de Probabilidades
 
-### Flujo de uso (Interfaz del Mago)
-1. El jugador habla con el **Mago** y abre la pestaña nativa de **Encantar** (`MageContainerForm`).
-2. Al colocar un ítem encantable (`Enchantable`) en la ranura de encantamiento:
-   - A la **derecha** de la ventana de encantamiento aparece un **panel lateral con scroll** (estilo *Auto Reforge*) listando dinámicamente todos los encantamientos válidos para ese ítem (`Enchantable.getValidEnchantmentIDs(item)`), con su nombre localizado y tooltip de estadísticas.
-   - El panel muestra también el **nivel de felicidad actual del Mago** y el **multiplicador / probabilidad actual** de obtener el encantamiento elegido (o el indicador **"Garantizado 100%"** si alcanza el tope máximo).
-3. El jugador selecciona el encantamiento deseado en la lista lateral.
-4. Al pulsar **Auto-Encantar**:
-   - Si el ítem **ya tiene** el encantamiento seleccionado, el botón se bloquea o no realiza rerolls (evita gastar monedas por accidente).
-   - El sistema ejecuta rerolls sucesivos (cobrando normalmente las monedas por cada intento a través del servidor) hasta que ocurra cualquiera de estas condiciones de parada:
-     1. **Éxito:** el ítem obtiene el encantamiento objetivo (se detiene inmediatamente y reproduce sonido de éxito).
-     2. **Sin monedas suficientes:** se detiene limpiamente con aviso.
-     3. **Parada manual:** el jugador pulsa **Detener**, saca el ítem de la ranura o cierra la ventana del Mago.
+### Fórmula exacta
+Sea `p_base` la probabilidad nativa del encantamiento seleccionado (o la suma de los seleccionados en la pestaña **Múltiple**) y `effectiveQoL = mageQoL + (isPartner ? 2 : 0)`:
+- Si `effectiveQoL <= 5`: `p = p_base` *(probabilidad nativa exacta)*.
+- Si `6 <= effectiveQoL <= 14`:
+  `p = p_base + ((effectiveQoL - 5) / 10.0)^1.45 * (0.80 - p_base)`
+- Si `effectiveQoL >= 15`: **`p = 100%` (Garantizado)**.
 
-### Mecánica de Probabilidad y Felicidad del Mago *(puntos por afinar en diseño)*
-- **Tiradas independientes:** Cada intento usa la lotería ponderada del Mago (`MageContainer.getBiasedEnchantmentLottery` / pesos ajustados por felicidad), aumentando el peso del encantamiento objetivo conforme sube la felicidad del Mago.
-- **Umbral garantizado:** Cuando el Mago alcanza el tope máximo de felicidad optimizada (superando la felicidad base estándar), la probabilidad del encantamiento objetivo pasa a ser **100% garantizada** (siempre pagando el costo en monedas del encantamiento).
-- **Costo:** Se mantiene el costo nativo de Necesse (`MageContainer.getEnchantCost()`, que ya contempla el descuento nativo por felicidad).
+| `QoL efectivo` | Mago Normal | Mago Pareja (`+2` QoL) | Probabilidad por intento *(base `5%`)* | Probabilidad por intento *(base `10%`)* |
+|---|---|---|---|---|
+| **0 – 5** | QoL 0–5 | QoL 0–3 | **5.0%** | **10.0%** |
+| **6** | QoL 6 | QoL 4 | **7.7%** | **12.5%** |
+| **7** | QoL 7 | QoL 5 | **12.3%** | **16.8%** |
+| **8** | QoL 8 | QoL 6 | **18.1%** | **22.2%** |
+| **9** | QoL 9 | QoL 7 | **24.8%** | **28.5%** |
+| **10** | QoL 10 | QoL 8 | **32.5%** | **35.7%** |
+| **11** | QoL 11 | QoL 9 | **40.9%** | **43.6%** |
+| **12** | QoL 12 | QoL 10 | **50.0%** | **52.1%** |
+| **13** | QoL 13 | QoL 11 | **59.8%** | **61.3%** |
+| **14** | QoL 14 | QoL 12 | **70.2%** | **71.1%** |
+| **≥ 15** | **QoL 15+** | **QoL 13+** | **100% (Garantizado)** | **100% (Garantizado)** |
+
+### Flujo de ejecución en servidor
+1. El jugador coloca un ítem encantable en el slot del Mago y elige 1 objetivo (pestaña **Objetivo**) o varios (pestaña **Múltiple**).
+2. Al pulsar **Auto-Encantar**, el cliente envía al servidor la lista de IDs objetivo; el servidor valida que el ítem sea encantable y que no tenga ya uno de los encantamientos objetivo.
+3. Cada **1.0 segundo**, el servidor ejecuta 1 tirada autoritativa:
+   - Verifica monedas (aplicando `-10%` si es Pareja, y tirando el `10%` de intento gratis si es Pareja).
+   - Aplica la fórmula de probabilidad según `effectiveQoL` (o 100% si `effectiveQoL >= 15`).
+   - Envía al cliente el resultado del intento para actualizar el **Historial** y disparar el diálogo correspondiente del Mago.
+   - Se detiene automáticamente al obtener un objetivo, quedarse sin monedas, sacar el ítem, cerrar la ventana o pulsar **Detener**.
 
 ---
 
 ## 3. Posibles Errores y Casos Borde
 
-- **Click de más / condición de carrera en multijugador (LAN/Servidor):**
-  - *Problema:* Si el cliente enviara varios paquetes de encantamiento seguidos sin esperar respuesta del servidor, podría hacer 1 reroll extra y sobreescribir el encantamiento deseado.
-  - *Prevención:* El bucle de auto-encantamiento debe ejecutarse **de forma autoritativa en el servidor** (o estrictamente paso a paso esperando la confirmación de cada tirada), deteniéndose de inmediato en el mismo tick en que el ítem obtiene el encantamiento objetivo.
-- **Ítem no encantable o ranura vacía:**
-  - Si se saca el ítem o se cambia por otro diferente (por ejemplo de arma cuerpo a cuerpo a accesorio), la lista lateral se actualiza/limpia inmediatamente, se cancela cualquier auto-encantamiento activo y se limpia la selección previa.
-- **Ítem que ya posee el encantamiento seleccionado:**
-  - Impedir iniciar Auto-Encantar si el encantamiento actual ya coincide con el objetivo para evitar desperdiciar monedas.
-- **Mago sin asentamiento (Mago salvaje / visitante) vs. Mago colono:**
-  - Si el Mago aún no pertenece a un asentamiento (felicidad base/neutra), el sistema funciona normalmente con la probabilidad base sin crashear.
-- **Encantamientos añadidos por otros mods:**
-  - Al consultar dinámicamente `Enchantable.getValidEnchantmentIDs(item)` y `EnchantmentRegistry.getEnchantment(id)`, el mod será automáticamente compatible con armas, herramientas, accesorios y encantamientos de otros mods.
-- **Velocidad de reroll y rendimiento / spam de sonido:**
-  - Usar un intervalo cómodo y controlado entre rerolls (p. ej. ~120–180 ms) para dar feedback visual/sonoro claro al jugador y permitirle pulsar **Detener** si ve que está gastando demasiadas monedas.
+- **Condición de carrera / reroll extra en multijugador:** Todo el bucle corre de forma autoritativa en el servidor (1 tirada por segundo en `tick()`), deteniéndose en el mismo instante en que acierta el encantamiento objetivo.
+- **Cambio o retiro del ítem durante el proceso:** Si el jugador saca el ítem o pone otro en `ENCHANT_SLOT`, el servidor cancela inmediatamente el auto-encantamiento y el panel actualiza la lista de encantamientos válidos.
+- **Ítem que ya tiene el encantamiento elegido:** Bloquear el inicio de Auto-Encantar si el encantamiento actual ya está en los objetivos seleccionados.
+- **Mago salvaje / sin asentamiento:** Si `settlerQualityOfLife == 0` y no tiene romance, funciona sin crashear usando `p_base`.
+- **Compatibilidad con otros mods:** Al leer `Enchantable.getValidEnchantmentIDs(item)` y `EnchantmentRegistry`, cualquier arma/herramienta/accesorio o encantamiento de otro mod aparece y funciona automáticamente.
+- **Detección de clase de ítem para diálogos reactivos:** Se clasifica consultando los 6 pools nativos de `EnchantmentRegistry` (`meleeItemEnchantments`, `rangedItemEnchantments`, `magicItemEnchantments`, `summonItemEnchantments`, `toolDamageEnchantments`, `equipmentEnchantments`), con fallback genérico para ítems especiales.
 
 ---
 
 ## 4. Cosas del juego a reutilizar y elementos nuevos
 
 ### A reutilizar de Necesse `1.4.0`
-- **Contenedor e interfaz del Mago:** `MageContainer`, `MageContainerForm`, `MageHumanMob`, `ShopContainer`.
-- **Sistema de encantamientos:** `Enchantable`, `ItemEnchantment`, `EnchantmentRegistry`, `MageContainer.getBiasedEnchantmentLottery(...)` y `MageContainer.getEnchantCost()`.
-- **Sistema de felicidad del colono:** `HumanMob.settlerHappiness`, `SettlerThoughtsList`, `FormSettlerHappinessBar`.
+- **Mago y contenedor:** `MageContainer`, `MageContainerForm`, `MageHumanMob`, `ShopContainer`.
+- **Encantamientos:** `Enchantable`, `ItemEnchantment`, `EnchantmentRegistry`, `MageContainer.getBiasedEnchantmentLottery(...)`, `MageContainer.getEnchantCost()`.
+- **Felicidad, QoL y Romance:** `HumanMob.settlerHappiness`, `HumanMob.settlerQualityOfLife`, `HumanMob.getRomanceManager(...)`, `PlayerRomanceManager`.
 - **Localización nativa:** `en.lang`, `es.lang`, `ru.lang`, `zh-CN.lang`.
 
 ### Elementos nuevos a crear
-- **Panel lateral de selección de encantamientos:** `Form` acoplado a la derecha de `MageContainerForm` con lista scrolleable de encantamientos válidos, tooltip de stats, indicador de felicidad/suerte y botones **Auto-Encantar / Detener**.
-- **Acción de servidor para Auto-Enchant y ajuste de probabilidad:** `ContainerCustomAction` + lógica de servidor para aplicar el bonus de suerte por felicidad (y el 100% garantizado al tope máximo) y ejecutar los rerolls de forma segura sin sobregastos.
-- **Textos localizados en 4 idiomas** (`en`, `es`, `ru`, `zh-CN`).
+- **Motor servidor de Auto-Enchant + Probabilidad QoL + Pareja:** Extensión/parche de `MageContainer` con acciones de red (`startAutoEnchant`, `stopAutoEnchant`) y evento de sincronización del Historial y diálogos.
+- **Panel lateral de 3 pestañas (`AutoEnchantSideForm`):** Acoplado a la derecha de `MageContainerForm` con pestañas **Objetivo**, **Múltiple** e **Historial**, mostrando QoL efectivo, `%` exacto en vivo y diálogos del Mago.
+- **Catálogo de diálogos (`DIALOGOS_AUTO_ENCHANT.md`) y textos en 4 idiomas.**
