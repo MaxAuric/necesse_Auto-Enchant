@@ -7,20 +7,28 @@ import necesse.engine.input.InputEvent;
 import necesse.engine.input.controller.ControllerEvent;
 import necesse.engine.localization.Localization;
 import necesse.engine.localization.message.StaticMessage;
+import necesse.engine.modifiers.ModifierTooltip;
 import necesse.engine.network.client.Client;
 import necesse.engine.registries.EnchantmentRegistry;
 import necesse.engine.window.GameWindow;
 import necesse.engine.window.WindowManager;
 import necesse.entity.mobs.PlayerMob;
+import necesse.entity.mobs.friendly.human.humanShop.MageHumanMob;
 import necesse.gfx.GameBackground;
+import necesse.gfx.drawOptions.human.HumanDrawOptions;
 import necesse.gfx.fairType.FairType;
 import necesse.gfx.forms.Form;
 import necesse.gfx.forms.components.FormCheckBox;
+import necesse.gfx.forms.components.FormComponent;
 import necesse.gfx.forms.components.FormContentBox;
+import necesse.gfx.forms.components.FormExpressionWheel.Expression;
 import necesse.gfx.forms.components.FormFairTypeLabel;
 import necesse.gfx.forms.components.FormInputSize;
 import necesse.gfx.forms.components.FormLabel;
 import necesse.gfx.forms.components.FormTextButton;
+import necesse.gfx.forms.position.FormFixedPosition;
+import necesse.gfx.forms.position.FormPosition;
+import necesse.gfx.forms.position.FormPositionContainer;
 import necesse.gfx.forms.presets.containerComponent.mob.MageContainerForm;
 import necesse.gfx.gameFont.FontManager;
 import necesse.gfx.gameFont.FontOptions;
@@ -28,7 +36,6 @@ import necesse.gfx.gameTooltips.GameTooltipManager;
 import necesse.gfx.gameTooltips.GameTooltips;
 import necesse.gfx.gameTooltips.TooltipLocation;
 import necesse.gfx.ui.ButtonColor;
-import necesse.engine.modifiers.ModifierTooltip;
 import necesse.inventory.InventoryItem;
 import necesse.inventory.enchants.Enchantable;
 import necesse.inventory.enchants.ItemEnchantment;
@@ -46,17 +53,18 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Extended MageContainerForm attaching the 3-tab Auto-Enchant side panel to the right
- * of the Mage's Enchant window:
- * - Tab 0 (Target): Single-click target selection with stat tooltips on hover.
- * - Tab 1 (Multiple): Checkboxes to settle for any of 2+ acceptable enchantments.
- * - Tab 2 (History): Chronological roll log, total rolls/coins spent, clear button,
- *   and Mage reaction area (expanded with full reactive dialogues in Phase 4).
+ * Extended MageContainerForm attaching:
+ * - Right side: 3-tab Auto-Enchant panel (Target, Multiple with All Good/Clear, clean History log).
+ * - Left side: Reactive Mage Dialogue RPG window displaying the Mage's live helmet-less portrait
+ *   with Necesse's native facial expressions (HAPPY, BLUSH, SURPRISED, SAD, ANGRY, BORED) and quote.
  */
 public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantMageContainer> {
 
     private static final int SIDE_W = 304;
     private static final int SIDE_H = 398;
+
+    private static final int DIALOGUE_W = 228;
+    private static final int DIALOGUE_H = 216;
 
     private static final int TAB_SINGLE = 0;
     private static final int TAB_MULTI = 1;
@@ -73,17 +81,103 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         }
     }
 
+    /**
+     * Renders the Mage's live portrait (without helmet) using HumanDrawOptions + active Expression.
+     */
+    private class MagePortraitComponent extends FormComponent implements FormPositionContainer {
+        private FormPosition position;
+        private final int width;
+        private final int height;
+
+        public MagePortraitComponent(int x, int y, int width, int height) {
+            this.position = new FormFixedPosition(x, y);
+            this.width = width;
+            this.height = height;
+        }
+
+        @Override
+        public void handleInputEvent(InputEvent event, TickManager tickManager, PlayerMob perspective) {
+        }
+
+        @Override
+        public void handleControllerEvent(ControllerEvent event, TickManager tickManager, PlayerMob perspective) {
+        }
+
+        @Override
+        public void addNextControllerFocus(
+                List<necesse.gfx.forms.controller.ControllerFocus> list,
+                int currentXOffset,
+                int currentYOffset,
+                necesse.gfx.forms.controller.ControllerNavigationHandler customNavigationHandler,
+                Rectangle area,
+                boolean draw
+        ) {
+        }
+
+        @Override
+        public void draw(TickManager tickManager, PlayerMob perspective, Rectangle renderBox) {
+            int x = this.getX();
+            int y = this.getY();
+            GameBackground.form.getDrawOptions(x, y, this.width, this.height).draw();
+
+            MageHumanMob mage = container.mageMob;
+            if (mage == null || mage.look == null) {
+                return;
+            }
+            // Draw helmet-less Mage facing front (dir 2) with native facial expression
+            HumanDrawOptions options = new HumanDrawOptions(null, mage.look, false)
+                    .chestplate(new InventoryItem("magerobe"))
+                    .dir(2)
+                    .sprite(0, 2)
+                    .size(96, 96);
+
+            if (activeExpression != null && activeExpression.drawOptionsModifier != null) {
+                long elapsed = System.currentTimeMillis() - expressionStartTimeMs;
+                int dur = Math.max(400, activeExpression.animationTimeMillis);
+                float progress = Math.min(1.0f, (elapsed % dur) / (float) dur);
+                activeExpression.drawOptionsModifier.accept(progress, options);
+            }
+
+            int drawX = x + (this.width - 96) / 2;
+            int drawY = y + (this.height - 96) / 2 - 4;
+            options.draw(drawX, drawY);
+        }
+
+        @Override
+        public List<Rectangle> getHitboxes() {
+            return Collections.singletonList(new Rectangle(this.getX(), this.getY(), this.width, this.height));
+        }
+
+        @Override
+        public FormPosition getPosition() {
+            return this.position;
+        }
+
+        @Override
+        public void setPosition(FormPosition position) {
+            this.position = position;
+        }
+    }
+
+    // Right-side Auto Enchant panel
     private Form sideForm;
     private FormTextButton tabSingleBtn;
     private FormTextButton tabMultiBtn;
     private FormTextButton tabHistoryBtn;
-
     private FormLabel qolLabel;
     private FormFairTypeLabel partnerLabel;
     private FormLabel chanceLabel;
     private FormContentBox mainContentBox;
     private FormFairTypeLabel statusLabel;
     private FormTextButton startStopBtn;
+
+    // Left-side Reactive Mage Dialogue RPG window
+    private Form dialogueForm;
+    private FormLabel dialogueNameLabel;
+    private FormFairTypeLabel dialogueQuoteLabel;
+    private Expression activeExpression = Expression.HAPPY;
+    private long expressionStartTimeMs = 0L;
+    private boolean dialogueVisible = false;
 
     private int activeTab = TAB_SINGLE;
     private Item lastSlotItemType = null;
@@ -95,7 +189,6 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
 
     private int sessionRolls = 0;
     private int sessionCoinsSpent = 0;
-    private String lastMageReaction = "";
     private final LinkedList<HistoryEntry> historyLog = new LinkedList<>();
     private final MageDialogueManager dialogueManager = new MageDialogueManager();
 
@@ -140,9 +233,16 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     protected void init() {
         super.init();
 
+        initRightSideForm();
+        initLeftDialogueForm();
+
+        rebuildActiveTabContent(null);
+        positionSideForms();
+    }
+
+    private void initRightSideForm() {
         this.sideForm = new Form("autoEnchantSide", SIDE_W, SIDE_H);
 
-        // Header title
         this.sideForm.addComponent(new FormLabel(
                 Localization.translate("autoenchant", "title"),
                 new FontOptions(17).color(new Color(28, 22, 18)),
@@ -152,7 +252,6 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 SIDE_W - 16
         ));
 
-        // 3 Tab Buttons
         int tabGap = 4;
         int tabW = (SIDE_W - 24 - tabGap * 2) / 3;
         this.tabSingleBtn = this.sideForm.addComponent(new FormTextButton(
@@ -185,7 +284,6 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         ));
         this.tabHistoryBtn.onClicked(e -> switchTab(TAB_HISTORY));
 
-        // Live Quality of Life, Partner (word-wrapping for all 4 languages), and Probability header
         this.qolLabel = this.sideForm.addComponent(new FormLabel(
                 "",
                 new FontOptions(12).color(new Color(40, 32, 24)),
@@ -213,12 +311,10 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 SIDE_W - 24
         ));
 
-        // Main scrollable content area shared by the 3 tabs
         this.mainContentBox = this.sideForm.addComponent(
                 new FormContentBox(12, 116, SIDE_W - 24, 190, GameBackground.form)
         );
 
-        // Word-wrapping status label
         this.statusLabel = this.sideForm.addComponent(new FormFairTypeLabel(
                 new StaticMessage(""),
                 new FontOptions(12).color(new Color(38, 30, 22)),
@@ -228,7 +324,6 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         ));
         this.statusLabel.setMaxWidth(SIDE_W - 24);
 
-        // Start / Stop Auto-Enchant button
         this.startStopBtn = this.sideForm.addComponent(new FormTextButton(
                 Localization.translate("autoenchant", "start"),
                 12,
@@ -250,9 +345,58 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 }
             }
         });
+    }
 
-        rebuildActiveTabContent(null);
-        positionSideForm();
+    private void initLeftDialogueForm() {
+        this.dialogueForm = new Form("autoEnchantMageDialogue", DIALOGUE_W, DIALOGUE_H);
+
+        // Top: Live helmet-less Mage portrait with native facial expressions
+        int portraitSize = 92;
+        this.dialogueForm.addComponent(new MagePortraitComponent(
+                (DIALOGUE_W - portraitSize) / 2,
+                10,
+                portraitSize,
+                portraitSize
+        ));
+
+        // Middle: Mage's name (rose-colored if Partner Mage)
+        String mageName = (this.container.mageMob != null)
+                ? this.container.mageMob.getDisplayName()
+                : Localization.translate("mob", "magehuman");
+        Color nameColor = this.container.isPartnerMage() ? new Color(172, 24, 96) : new Color(28, 22, 18);
+        this.dialogueNameLabel = this.dialogueForm.addComponent(new FormLabel(
+                mageName,
+                new FontOptions(14).color(nameColor),
+                FormLabel.ALIGN_MID,
+                DIALOGUE_W / 2,
+                108,
+                DIALOGUE_W - 20
+        ));
+
+        // Bottom: Word-wrapping Mage reactive dialogue quote
+        this.dialogueQuoteLabel = this.dialogueForm.addComponent(new FormFairTypeLabel(
+                new StaticMessage(""),
+                new FontOptions(13).color(new Color(36, 26, 48)),
+                FairType.TextAlign.CENTER,
+                DIALOGUE_W / 2,
+                128
+        ));
+        this.dialogueQuoteLabel.setMaxWidth(DIALOGUE_W - 22);
+    }
+
+    private void showMageDialogue(MageDialogueManager.Reaction reaction) {
+        if (reaction == null || reaction.text == null || reaction.text.isEmpty()) {
+            return;
+        }
+        this.activeExpression = reaction.expression != null ? reaction.expression : Expression.HAPPY;
+        this.expressionStartTimeMs = System.currentTimeMillis();
+        this.dialogueQuoteLabel.setText(new StaticMessage("\"" + reaction.text + "\""));
+
+        // Dynamically adjust dialogueForm height so long quotes in any language never clip
+        int quoteH = Math.max(54, this.dialogueQuoteLabel.getBoundingBox().height + 16);
+        int newH = Math.max(DIALOGUE_H, 132 + quoteH);
+        this.dialogueForm.setHeight(newH);
+        this.dialogueVisible = true;
     }
 
     private void switchTab(int newTab) {
@@ -277,7 +421,6 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         if (this.activeTab == TAB_SINGLE && this.selectedSingleID > 0) {
             return Collections.singleton(this.selectedSingleID);
         }
-        // If user is watching the History tab, allow starting with whichever target set is populated
         if (!this.selectedMultiIDs.isEmpty()) {
             return new HashSet<>(this.selectedMultiIDs);
         }
@@ -297,16 +440,24 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         return this.sideForm != null && this.enchantForm != null && this.isCurrent(this.enchantForm);
     }
 
-    private void positionSideForm() {
-        if (this.sideForm != null && this.enchantForm != null) {
+    private void positionSideForms() {
+        if (this.enchantForm == null) {
+            return;
+        }
+        GameWindow win = WindowManager.getWindow();
+        if (this.sideForm != null) {
             int desiredX = this.enchantForm.getX() + this.enchantForm.getWidth() + 8;
             int desiredY = this.enchantForm.getY();
-            GameWindow win = WindowManager.getWindow();
             if (win != null) {
                 int maxX = Math.max(8, win.getHudWidth() - SIDE_W - 8);
                 desiredX = Math.min(desiredX, maxX);
             }
             this.sideForm.setPosition(desiredX, desiredY);
+        }
+        if (this.dialogueForm != null) {
+            int leftX = Math.max(8, this.enchantForm.getX() - DIALOGUE_W - 8);
+            int leftY = this.enchantForm.getY();
+            this.dialogueForm.setPosition(leftX, leftY);
         }
     }
 
@@ -316,14 +467,20 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         if (this.sideForm != null) {
             this.sideForm.onWindowResized(window);
         }
-        positionSideForm();
+        if (this.dialogueForm != null) {
+            this.dialogueForm.onWindowResized(window);
+        }
+        positionSideForms();
     }
 
     @Override
     public void handleInputEvent(InputEvent event, TickManager tickManager, PlayerMob perspective) {
         if (isEnchantPanelActive()) {
-            positionSideForm();
+            positionSideForms();
             this.sideForm.handleInputEvent(event, tickManager, perspective);
+            if (this.dialogueVisible && this.dialogueForm != null) {
+                this.dialogueForm.handleInputEvent(event, tickManager, perspective);
+            }
         }
         super.handleInputEvent(event, tickManager, perspective);
     }
@@ -332,14 +489,22 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     public void handleControllerEvent(ControllerEvent event, TickManager tickManager, PlayerMob perspective) {
         if (isEnchantPanelActive()) {
             this.sideForm.handleControllerEvent(event, tickManager, perspective);
+            if (this.dialogueVisible && this.dialogueForm != null) {
+                this.dialogueForm.handleControllerEvent(event, tickManager, perspective);
+            }
         }
         super.handleControllerEvent(event, tickManager, perspective);
     }
 
     @Override
     public boolean isMouseOver(InputEvent event) {
-        if (isEnchantPanelActive() && this.sideForm.isMouseOver(event)) {
-            return true;
+        if (isEnchantPanelActive()) {
+            if (this.sideForm.isMouseOver(event)) {
+                return true;
+            }
+            if (this.dialogueVisible && this.dialogueForm != null && this.dialogueForm.isMouseOver(event)) {
+                return true;
+            }
         }
         return super.isMouseOver(event);
     }
@@ -349,6 +514,9 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         List<Rectangle> boxes = new ArrayList<>(super.getHitboxes());
         if (isEnchantPanelActive()) {
             boxes.addAll(this.sideForm.getHitboxes());
+            if (this.dialogueVisible && this.dialogueForm != null) {
+                boxes.addAll(this.dialogueForm.getHitboxes());
+            }
         }
         return boxes;
     }
@@ -357,9 +525,12 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     public void draw(TickManager tickManager, PlayerMob perspective, Rectangle renderBox) {
         super.draw(tickManager, perspective, renderBox);
         if (isEnchantPanelActive()) {
-            positionSideForm();
+            positionSideForms();
             syncSlotAndPanel();
             this.sideForm.draw(tickManager, perspective, renderBox);
+            if (this.dialogueVisible && this.dialogueForm != null) {
+                this.dialogueForm.draw(tickManager, perspective, renderBox);
+            }
         }
     }
 
@@ -367,6 +538,9 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     public void dispose() {
         if (this.sideForm != null) {
             this.sideForm.dispose();
+        }
+        if (this.dialogueForm != null) {
+            this.dialogueForm.dispose();
         }
         super.dispose();
     }
@@ -478,7 +652,6 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     private void buildMultiTargetTab(InventoryItem item, int innerW) {
         List<ItemEnchantment> list = getSortedValidEnchantments(item);
 
-        // Top utility row: [All Good] + [Clear] with dynamic widths measured from localized text
         String goodText = Localization.translate("autoenchant", "allgood");
         String clearText = Localization.translate("autoenchant", "clearhistory");
         int clearW = calcButtonWidth(clearText, FormInputSize.SIZE_16, 52, innerW / 2 - 4);
@@ -587,23 +760,10 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
             this.historyLog.clear();
             this.sessionRolls = 0;
             this.sessionCoinsSpent = 0;
-            this.lastMageReaction = "";
+            this.dialogueVisible = false;
             rebuildActiveTabContent(this.container.getSlot(this.container.ENCHANT_SLOT).getItem());
         });
         y += 26;
-
-        // Mage reaction quote area (populated with full Spanish dialogue engine in Phase 4)
-        if (this.lastMageReaction != null && !this.lastMageReaction.isEmpty()) {
-            FormFairTypeLabel reactionLbl = this.mainContentBox.addComponent(new FormFairTypeLabel(
-                    new StaticMessage(this.lastMageReaction),
-                    new FontOptions(12).color(new Color(98, 34, 132)),
-                    FairType.TextAlign.LEFT,
-                    4,
-                    y
-            ));
-            reactionLbl.setMaxWidth(innerW - 8);
-            y += Math.max(22, reactionLbl.getBoundingBox().height + 6);
-        }
 
         if (this.historyLog.isEmpty()) {
             this.mainContentBox.addComponent(new FormLabel(
@@ -640,6 +800,11 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         if (item == null || targets.isEmpty()) {
             String hintKey = (this.activeTab == TAB_MULTI) ? "selectmulti" : "selecthint";
             this.chanceLabel.setText(Localization.translate("autoenchant", hintKey));
+            return;
+        }
+        // Avoid confusing "0.0%" when the item already has one of the target enchantments
+        if (item.item instanceof Enchantable && targets.contains(((Enchantable<?>) item.item).getEnchantmentID(item))) {
+            this.chanceLabel.setText("—");
             return;
         }
         double pBase = AutoEnchantMath.computeBaseTargetProbability(item, targets);
@@ -696,21 +861,17 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 : (event.costPaid > 0 ? (" (-" + event.costPaid + ")") : "");
 
         InventoryItem slotItem = this.container.getSlot(this.container.ENCHANT_SLOT).getItem();
-        String reaction = this.dialogueManager.getReactionForEvent(event, slotItem, this.container.isPartnerMage());
-        if (reaction != null && !reaction.isEmpty()) {
-            this.lastMageReaction = "\"" + reaction + "\"";
+        MageDialogueManager.Reaction reaction = this.dialogueManager.getReactionForEvent(
+                event, slotItem, this.container.isPartnerMage());
+        if (reaction != null) {
+            showMageDialogue(reaction);
         }
 
         switch (event.status) {
             case AutoEnchantResultEvent.STATUS_ROLL_CONTINUE:
                 this.sessionRolls++;
                 this.sessionCoinsSpent += event.costPaid;
-                if (reaction != null && !reaction.isEmpty()) {
-                    setStatusText("\"" + reaction + "\"");
-                    pushHistory("  -> \"" + reaction + "\"", new Color(98, 34, 132));
-                } else {
-                    setStatusText("#" + event.totalRolls + ": " + enchName + costPart);
-                }
+                setStatusText("#" + event.totalRolls + ": " + enchName + costPart);
                 pushHistory(
                         "#" + this.sessionRolls + "  " + enchName + costPart,
                         event.wasFreeRoll ? new Color(172, 24, 96) : new Color(40, 32, 24)
@@ -720,12 +881,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 this.isAutoRunning = false;
                 this.sessionRolls++;
                 this.sessionCoinsSpent += event.costPaid;
-                setStatusText(reaction != null && !reaction.isEmpty()
-                        ? ("\"" + reaction + "\"")
-                        : ("#" + event.totalRolls + " OK: " + enchName + costPart));
-                if (reaction != null && !reaction.isEmpty()) {
-                    pushHistory("  -> \"" + reaction + "\"", new Color(98, 34, 132));
-                }
+                setStatusText("#" + event.totalRolls + " OK: " + enchName + costPart);
                 pushHistory(
                         "#" + this.sessionRolls + "  " + enchName + costPart + "  [OK]",
                         new Color(18, 118, 42)
@@ -733,12 +889,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 break;
             case AutoEnchantResultEvent.STATUS_STOPPED_MANUAL:
                 this.isAutoRunning = false;
-                setStatusText(reaction != null && !reaction.isEmpty()
-                        ? ("\"" + reaction + "\"")
-                        : Localization.translate("autoenchant", "rolls", "count", event.totalRolls));
-                if (reaction != null && !reaction.isEmpty()) {
-                    pushHistory("  -> \"" + reaction + "\"", new Color(98, 34, 132));
-                }
+                setStatusText(Localization.translate("autoenchant", "rolls", "count", event.totalRolls));
                 pushHistory(
                         "— " + Localization.translate("autoenchant", "stop") + " (" + event.totalRolls + ")",
                         new Color(110, 82, 34)
@@ -746,12 +897,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 break;
             case AutoEnchantResultEvent.STATUS_STOPPED_NO_COINS:
                 this.isAutoRunning = false;
-                setStatusText(reaction != null && !reaction.isEmpty()
-                        ? ("\"" + reaction + "\"")
-                        : Localization.translate("autoenchant", "nocoins"));
-                if (reaction != null && !reaction.isEmpty()) {
-                    pushHistory("  -> \"" + reaction + "\"", new Color(98, 34, 132));
-                }
+                setStatusText(Localization.translate("autoenchant", "nocoins"));
                 pushHistory(
                         "— " + Localization.translate("autoenchant", "nocoins"),
                         new Color(178, 28, 32)

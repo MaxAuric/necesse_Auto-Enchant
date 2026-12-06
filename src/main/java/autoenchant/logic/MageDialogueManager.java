@@ -5,6 +5,7 @@ import autoenchant.containers.AutoEnchantResultEvent;
 import necesse.engine.localization.Localization;
 import necesse.engine.registries.EnchantmentRegistry;
 import necesse.engine.util.GameRandom;
+import necesse.gfx.forms.components.FormExpressionWheel.Expression;
 import necesse.inventory.InventoryItem;
 import necesse.inventory.enchants.Enchantable;
 import necesse.inventory.enchants.ItemEnchantment;
@@ -12,11 +13,22 @@ import necesse.inventory.enchants.ItemEnchantment;
 import java.util.Set;
 
 /**
- * Selects reactive Mage dialogues based on roll outcome, luck streak, Partner Mage status,
+ * Selects reactive Mage dialogues + native Necesse facial expressions (HAPPY, BLUSH,
+ * SURPRISED, SAD, ANGRY, BORED) based on roll outcome, luck streak, Partner Mage status,
  * guaranteed QoL >= 15, free rolls, manual stops, out-of-coins, and 6-class item reactivity
- * when a negative enchantment is rolled.
+ * (including when the player intentionally targets a negative/cursed enchantment).
  */
 public class MageDialogueManager {
+
+    public static class Reaction {
+        public final String text;
+        public final Expression expression;
+
+        public Reaction(String text, Expression expression) {
+            this.text = text;
+            this.expression = expression;
+        }
+    }
 
     public enum ItemClass {
         MELEE,
@@ -83,71 +95,106 @@ public class MageDialogueManager {
         return Localization.translate("autoenchantdlg", key);
     }
 
+    private Reaction pickClassBadEnchantReaction(InventoryItem item, Expression expr) {
+        ItemClass cls = detectItemClass(item);
+        switch (cls) {
+            case MELEE:
+                return new Reaction(pickVariant("class_melee", 3), expr);
+            case RANGED:
+                return new Reaction(pickVariant("class_ranged", 3), expr);
+            case MAGIC:
+                return new Reaction(pickVariant("class_magic", 3), expr);
+            case SUMMON:
+                return new Reaction(pickVariant("class_summon", 3), expr);
+            case TOOL:
+                return new Reaction(pickVariant("class_tool", 3), expr);
+            case TRINKET:
+                return new Reaction(pickVariant("class_trinket", 3), expr);
+            default:
+                return null;
+        }
+    }
+
     /**
-     * Returns a localized Mage dialogue line for the given AutoEnchantResultEvent,
-     * or empty string if no special reaction triggers on this tick.
+     * Returns a localized Mage dialogue + matching native facial expression,
+     * or null if no special reaction triggers on this event.
      */
-    public String getReactionForEvent(AutoEnchantResultEvent event, InventoryItem item, boolean isPartner) {
+    public Reaction getReactionForEvent(AutoEnchantResultEvent event, InventoryItem item, boolean isPartner) {
         if (event == null) {
-            return "";
+            return null;
         }
         String suffix = isPartner ? "part" : "norm";
 
         switch (event.status) {
             case AutoEnchantResultEvent.STATUS_SUCCESS:
+                // If the player intentionally targeted and rolled a negative/cursed enchantment!
+                if (event.rolledEnchantID > 0) {
+                    ItemEnchantment rolled = EnchantmentRegistry.getEnchantment(event.rolledEnchantID);
+                    if (rolled != null && !AutoEnchantMageContainerForm.isGoodEnchantment(rolled)) {
+                        Reaction curseReaction = pickClassBadEnchantReaction(item, Expression.SURPRISED);
+                        if (curseReaction != null) {
+                            return curseReaction;
+                        }
+                    }
+                }
                 if (event.wasGuaranteed) {
-                    return pickVariant("guar_" + suffix, 4);
+                    return new Reaction(
+                            pickVariant("guar_" + suffix, 4),
+                            isPartner ? Expression.BLUSH : Expression.HAPPY
+                    );
                 }
                 if (event.totalRolls <= 3) {
-                    return pickVariant("lucky_" + suffix, 5);
+                    return new Reaction(
+                            pickVariant("lucky_" + suffix, 5),
+                            isPartner ? Expression.BLUSH : Expression.SURPRISED
+                    );
                 }
                 if (event.totalRolls <= 12) {
-                    return pickVariant("std_" + suffix, 5);
+                    return new Reaction(
+                            pickVariant("std_" + suffix, 5),
+                            isPartner ? Expression.BLUSH : Expression.HAPPY
+                    );
                 }
-                return pickVariant("hard_" + suffix, 5);
+                return new Reaction(
+                        pickVariant("hard_" + suffix, 5),
+                        isPartner ? Expression.BLUSH : Expression.SURPRISED
+                );
 
             case AutoEnchantResultEvent.STATUS_STOPPED_MANUAL:
-                return pickVariant("manual_" + suffix, 4);
+                return new Reaction(
+                        pickVariant("manual_" + suffix, 4),
+                        isPartner ? Expression.HAPPY : Expression.BORED
+                );
 
             case AutoEnchantResultEvent.STATUS_STOPPED_NO_COINS:
-                return pickVariant("nocoins_" + suffix, 4);
+                return new Reaction(
+                        pickVariant("nocoins_" + suffix, 4),
+                        isPartner ? Expression.SAD : Expression.BORED
+                );
 
             case AutoEnchantResultEvent.STATUS_ROLL_CONTINUE:
-                // 1. Exclusive Partner 10% free-roll dialogue
+                // 1. Exclusive Partner 10% free-roll dialogue (BLUSH!)
                 if (event.wasFreeRoll && isPartner) {
-                    return pickVariant("freeroll_part", 6);
+                    return new Reaction(pickVariant("freeroll_part", 6), Expression.BLUSH);
                 }
                 // 2. Bad luck streak milestone (10, 15, 20, 25...)
                 if (event.totalRolls >= 10 && event.totalRolls % 5 == 0) {
-                    return pickVariant("badluck_" + suffix, 5);
+                    return new Reaction(
+                            pickVariant("badluck_" + suffix, 5),
+                            isPartner ? Expression.SAD : Expression.ANGRY
+                    );
                 }
                 // 3. Class-specific reaction when rolling a purely negative enchantment
                 if (event.rolledEnchantID > 0) {
                     ItemEnchantment rolled = EnchantmentRegistry.getEnchantment(event.rolledEnchantID);
                     if (rolled != null && !AutoEnchantMageContainerForm.isGoodEnchantment(rolled)) {
-                        ItemClass cls = detectItemClass(item);
-                        switch (cls) {
-                            case MELEE:
-                                return pickVariant("class_melee", 3);
-                            case RANGED:
-                                return pickVariant("class_ranged", 3);
-                            case MAGIC:
-                                return pickVariant("class_magic", 3);
-                            case SUMMON:
-                                return pickVariant("class_summon", 3);
-                            case TOOL:
-                                return pickVariant("class_tool", 3);
-                            case TRINKET:
-                                return pickVariant("class_trinket", 3);
-                            default:
-                                return "";
-                        }
+                        return pickClassBadEnchantReaction(item, Expression.BORED);
                     }
                 }
-                return "";
+                return null;
 
             default:
-                return "";
+                return null;
         }
     }
 }
