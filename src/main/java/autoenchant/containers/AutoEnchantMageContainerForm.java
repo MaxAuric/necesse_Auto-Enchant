@@ -5,14 +5,17 @@ import necesse.engine.gameLoop.tickManager.TickManager;
 import necesse.engine.input.InputEvent;
 import necesse.engine.input.controller.ControllerEvent;
 import necesse.engine.localization.Localization;
+import necesse.engine.localization.message.StaticMessage;
 import necesse.engine.network.client.Client;
 import necesse.engine.registries.EnchantmentRegistry;
 import necesse.engine.window.GameWindow;
 import necesse.engine.window.WindowManager;
 import necesse.entity.mobs.PlayerMob;
 import necesse.gfx.GameBackground;
+import necesse.gfx.fairType.FairType;
 import necesse.gfx.forms.Form;
 import necesse.gfx.forms.components.FormContentBox;
+import necesse.gfx.forms.components.FormFairTypeLabel;
 import necesse.gfx.forms.components.FormInputSize;
 import necesse.gfx.forms.components.FormLabel;
 import necesse.gfx.forms.components.FormTextButton;
@@ -43,14 +46,14 @@ import java.util.Set;
  */
 public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantMageContainer> {
 
-    private static final int SIDE_W = 252;
-    private static final int SIDE_H = 316;
+    private static final int SIDE_W = 278;
+    private static final int SIDE_H = 342;
 
     private Form sideForm;
     private FormLabel qolLabel;
     private FormLabel partnerLabel;
     private FormLabel chanceLabel;
-    private FormLabel statusLabel;
+    private FormFairTypeLabel statusLabel;
     private FormContentBox enchantListBox;
     private FormTextButton startStopBtn;
 
@@ -64,6 +67,21 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         container.onEvent(AutoEnchantResultEvent.class, this::handleAutoResult);
     }
 
+    public static String cleanEnchantName(ItemEnchantment ench) {
+        if (ench == null) {
+            return "";
+        }
+        String raw = ench.getDisplayName();
+        if (raw == null) {
+            return "";
+        }
+        String trimmed = raw.trim();
+        if (trimmed.length() >= 2 && trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
+            trimmed = trimmed.substring(1, trimmed.length() - 1).trim();
+        }
+        return trimmed;
+    }
+
     @Override
     protected void init() {
         super.init();
@@ -73,7 +91,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
 
         this.sideForm.addComponent(new FormLabel(
                 Localization.translate("autoenchant", "title"),
-                new FontOptions(17),
+                new FontOptions(17).color(new Color(28, 22, 18)),
                 FormLabel.ALIGN_MID,
                 SIDE_W / 2,
                 8,
@@ -82,49 +100,50 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
 
         this.qolLabel = this.sideForm.addComponent(new FormLabel(
                 "",
-                new FontOptions(12),
+                new FontOptions(12).color(new Color(40, 32, 24)),
                 FormLabel.ALIGN_LEFT,
-                10,
+                12,
                 30,
-                SIDE_W - 20
+                SIDE_W - 24
         ));
 
         this.partnerLabel = this.sideForm.addComponent(new FormLabel(
                 "",
-                new FontOptions(11).color(new Color(255, 160, 200)),
+                new FontOptions(11).color(new Color(172, 24, 96)),
                 FormLabel.ALIGN_LEFT,
-                10,
+                12,
                 45,
-                SIDE_W - 20
+                SIDE_W - 24
         ));
 
         this.chanceLabel = this.sideForm.addComponent(new FormLabel(
                 "",
-                new FontOptions(13).color(new Color(140, 235, 160)),
+                new FontOptions(13).color(new Color(18, 118, 42)),
                 FormLabel.ALIGN_LEFT,
-                10,
+                12,
                 60,
-                SIDE_W - 20
+                SIDE_W - 24
         ));
 
         this.enchantListBox = this.sideForm.addComponent(
-                new FormContentBox(10, 78, SIDE_W - 20, 166, GameBackground.form)
+                new FormContentBox(12, 80, SIDE_W - 24, 170, GameBackground.form)
         );
 
-        this.statusLabel = this.sideForm.addComponent(new FormLabel(
-                "",
-                new FontOptions(12).color(new Color(220, 220, 220)),
-                FormLabel.ALIGN_MID,
+        // Word-wrapping status label so text in any language never gets cut off
+        this.statusLabel = this.sideForm.addComponent(new FormFairTypeLabel(
+                new StaticMessage(""),
+                new FontOptions(12).color(new Color(38, 30, 22)),
+                FairType.TextAlign.CENTER,
                 SIDE_W / 2,
-                250,
-                SIDE_W - 16
+                256
         ));
+        this.statusLabel.setMaxWidth(SIDE_W - 24);
 
         this.startStopBtn = this.sideForm.addComponent(new FormTextButton(
                 Localization.translate("autoenchant", "start"),
-                10,
-                272,
-                SIDE_W - 20,
+                12,
+                298,
+                SIDE_W - 24,
                 FormInputSize.SIZE_32,
                 ButtonColor.GREEN
         ));
@@ -133,7 +152,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 this.container.stopAutoEnchant.runAndSend();
             } else if (this.selectedEnchantID > 0) {
                 this.isAutoRunning = true;
-                this.statusLabel.setText("...");
+                setStatusText("...");
                 this.container.startAutoEnchant.runAndSend(Collections.singleton(this.selectedEnchantID));
                 updateControlsState();
             }
@@ -141,6 +160,12 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
 
         rebuildEnchantmentList(null);
         positionSideForm();
+    }
+
+    private void setStatusText(String text) {
+        if (this.statusLabel != null) {
+            this.statusLabel.setText(new StaticMessage(text != null ? text : ""));
+        }
     }
 
     private boolean isEnchantPanelActive() {
@@ -233,7 +258,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
             this.lastSlotEnchantID = currentEnchID;
             this.selectedEnchantID = -1;
             this.isAutoRunning = false;
-            this.statusLabel.setText("");
+            setStatusText("");
             rebuildEnchantmentList(item);
         } else if (currentEnchID != this.lastSlotEnchantID) {
             this.lastSlotEnchantID = currentEnchID;
@@ -275,14 +300,14 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 list.add(ench);
             }
         }
-        list.sort(Comparator.comparing(e -> e.getDisplayName().toLowerCase(Locale.ROOT)));
+        list.sort(Comparator.comparing(e -> cleanEnchantName(e).toLowerCase(Locale.ROOT)));
 
         int y = 4;
         for (ItemEnchantment ench : list) {
             final int id = ench.getID();
             boolean isSelected = (id == this.selectedEnchantID);
             FormTextButton btn = this.enchantListBox.addComponent(new FormTextButton(
-                    ench.getDisplayName(),
+                    cleanEnchantName(ench),
                     2,
                     y,
                     innerW - 4,
@@ -292,6 +317,8 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
             btn.onClicked(e -> {
                 if (!this.isAutoRunning) {
                     this.selectedEnchantID = id;
+                    // Clear stale status from previous selection/roll
+                    setStatusText("");
                     rebuildEnchantmentList(item);
                 }
             });
@@ -339,7 +366,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
             this.startStopBtn.color = ButtonColor.GREEN;
             this.startStopBtn.setActive(validItem && this.selectedEnchantID > 0 && !alreadyHas);
             if (alreadyHas) {
-                this.statusLabel.setText(Localization.translate("autoenchant", "alreadyhas"));
+                setStatusText(Localization.translate("autoenchant", "alreadyhas"));
             }
         }
     }
@@ -349,34 +376,34 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         if (event.rolledEnchantID > 0) {
             ItemEnchantment e = EnchantmentRegistry.getEnchantment(event.rolledEnchantID);
             if (e != null) {
-                enchName = e.getDisplayName();
+                enchName = cleanEnchantName(e);
             }
         }
         String freeTag = event.wasFreeRoll ? (" [" + Localization.translate("autoenchant", "freeroll") + "]") : "";
 
         switch (event.status) {
             case AutoEnchantResultEvent.STATUS_ROLL_CONTINUE:
-                this.statusLabel.setText("#" + event.totalRolls + ": " + enchName + freeTag);
+                setStatusText("#" + event.totalRolls + ": " + enchName + freeTag);
                 break;
             case AutoEnchantResultEvent.STATUS_SUCCESS:
                 this.isAutoRunning = false;
-                this.statusLabel.setText("#" + event.totalRolls + " OK: " + enchName + freeTag);
+                setStatusText("#" + event.totalRolls + " OK: " + enchName + freeTag);
                 break;
             case AutoEnchantResultEvent.STATUS_STOPPED_MANUAL:
                 this.isAutoRunning = false;
-                this.statusLabel.setText(Localization.translate("autoenchant", "rolls", "count", event.totalRolls));
+                setStatusText(Localization.translate("autoenchant", "rolls", "count", event.totalRolls));
                 break;
             case AutoEnchantResultEvent.STATUS_STOPPED_NO_COINS:
                 this.isAutoRunning = false;
-                this.statusLabel.setText(Localization.translate("autoenchant", "nocoins"));
+                setStatusText(Localization.translate("autoenchant", "nocoins"));
                 break;
             case AutoEnchantResultEvent.STATUS_ALREADY_HAS_TARGET:
                 this.isAutoRunning = false;
-                this.statusLabel.setText(Localization.translate("autoenchant", "alreadyhas"));
+                setStatusText(Localization.translate("autoenchant", "alreadyhas"));
                 break;
             default:
                 this.isAutoRunning = false;
-                this.statusLabel.setText("");
+                setStatusText("");
                 break;
         }
         updateControlsState();

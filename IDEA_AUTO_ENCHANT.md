@@ -36,12 +36,23 @@
 
 ## 2. Funcionamiento y Tabla Exacta de Probabilidades
 
-### Fórmula exacta
-Sea `p_base` la probabilidad nativa del encantamiento seleccionado (o la suma de los seleccionados en la pestaña **Múltiple**) y `effectiveQoL = mageQoL + (isPartner ? 2 : 0)`:
-- Si `effectiveQoL <= 5`: `p = p_base` *(probabilidad nativa exacta)*.
-- Si `6 <= effectiveQoL <= 14`:
-  `p = p_base + ((effectiveQoL - 5) / 10.0)^1.45 * (0.80 - p_base)`
-- Si `effectiveQoL >= 15`: **`p = 100%` (Garantizado)**.
+### Fórmula exacta (adaptada dinámicamente a la cantidad `N` de encantamientos del objeto)
+*(Nota: **QoL** = **Quality of Life / Calidad de vida** del colono en Necesse `1.4.0`).*
+
+Cada tipo de objeto tiene una cantidad distinta `N` de encantamientos válidos (por ejemplo, un **Pico** tiene `N = 5` encantamientos posibles, mientras una **Espada** tiene alrededor de `N = 20`). Al encantar, Necesse excluye el encantamiento que ya tiene puesto el objeto, por lo que quedan `N_disponibles` candidatos (`N - 1` si ya está encantado, o `N` si no tiene encantamiento).
+
+1. **Probabilidad base real (`p_base`):**
+   - Si seleccionaste `k` encantamientos objetivo (`k = 1` en **Objetivo**, o `k >= 1` en **Múltiple**):
+     $$p_{\text{base}} = \frac{k}{N_{\text{disponibles}}}$$
+   - *Ejemplos:*
+     - En un **Pico** (`N = 5`, ya encantado → `4` disponibles), elegir 1 encantamiento da $p_{\text{base}} = 1/4 = 25.0\%$.
+     - En una **Espada** (`N = 21`, ya encantada → `20` disponibles), elegir 1 encantamiento da $p_{\text{base}} = 1/20 = 5.0\%$.
+2. **Escalado por Calidad de vida (`effectiveQoL = mageQoL + (isPartner ? 2 : 0)`):**
+   - Si `effectiveQoL <= 5`: $p = p_{\text{base}}$ *(probabilidad nativa exacta, sin bonus extra)*.
+   - Si `6 <= effectiveQoL <= 14`:
+     $$p = p_{\text{base}} + \left(\frac{\text{effectiveQoL} - 5}{10}\right)^{1.45} \cdot \max(0,\; 0.80 - p_{\text{base}})$$
+     *(Así, en el ejemplo del Pico con $p_{\text{base}} = 25\%$ y Calidad de vida `6`, sube a `25.0% + 2.0% = 27.0%`, y escala suavemente hacia arriba sin importar si el objeto tiene 5 o 25 encantamientos).*
+   - Si `effectiveQoL >= 15`: **$p = 100\%$ (Garantizado)**.
 
 | `QoL efectivo` | Mago Normal | Mago Pareja (`+2` QoL) | Probabilidad por intento *(base `5%`)* | Probabilidad por intento *(base `10%`)* |
 |---|---|---|---|---|
