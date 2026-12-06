@@ -16,3 +16,5 @@ rolls=Intentos: <count>
 spent=Gastado: <coins>
 freeroll=GRATIS
 nohistory=Aún no hay intentos de encantamiento.
+clearhistory=Limpiar
+selectmulti=Marca 1 o más encantamientos

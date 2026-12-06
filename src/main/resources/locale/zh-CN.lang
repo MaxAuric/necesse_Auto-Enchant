@@ -16,3 +16,5 @@ rolls=次数：<count>
 spent=消耗：<coins>
 freeroll=免费
 nohistory=暂无附魔记录。
+clearhistory=清空
+selectmulti=勾选 1 个或多个附魔

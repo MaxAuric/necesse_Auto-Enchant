@@ -21,17 +21,17 @@ Checklist vivo de desarrollo por fases. Al completar cada fase se compila (`buil
 - [x] Implementar bonus de **Pareja Mago (Opción C)** consultando `PlayerRomanceManager`: `-10%` costo en monedas, `+2` QoL virtual y `10%` de intento gratis por tirada.
 - [x] Implementar bucle autoritativo en servidor dentro de `MageContainer` (1 intento cada **1.0 s**), con parada inmediata al acertar objetivo, quedarse sin monedas, retirar/cambiar el ítem, cerrar el menú o pulsar **Detener**.
 - [x] Registrar acciones y eventos de red para sincronizar estado, intentos, monedas gastadas y QoL/pareja entre servidor y cliente.
-- [ ] **Prueba in-game:** Validar con `/setqualityoflife` y `/setromancelevel` que la probabilidad, el 100% garantizado en QoL 15 (o 13 con pareja), el descuento `-10%` y los intentos gratis funcionan sin sobregastos.
+- [x] **Prueba in-game:** Validar con `/setqualityoflife` y `/setromancelevel` que la probabilidad, el 100% garantizado en QoL 15 (o 13 con pareja), el descuento `-10%` y los intentos gratis funcionan sin sobregastos.
 
 ---
 
 ## Fase 3 — Interfaz lateral de 3 pestañas acoplada al Mago (`MageContainerForm`)
-- [ ] Acoplar el panel lateral a la derecha de la ventana de Encantar de `MageContainerForm` cuando haya un ítem encantable en el slot.
-- [ ] Implementar las **3 pestañas**:
-  - [ ] **`Objetivo`:** Lista scrolleable con todos los encantamientos válidos (tooltip con stats de cada uno), selección simple + botón **Auto-Encantar / Detener**.
-  - [ ] **`Múltiple`:** Lista scrolleable con checkboxes para marcar 2+ encantamientos aceptables.
-  - [ ] **`Historial`:** Lista scrolleable con los intentos de la sesión, contador de intentos/monedas gastadas y zona de reacciones del Mago.
-- [ ] Mostrar en vivo el **QoL efectivo**, icono/indicador si el Mago es tu **Pareja**, y el **`%` exacto por intento** (o **"100% Garantizado"**).
+- [x] Acoplar el panel lateral a la derecha de la ventana de Encantar de `MageContainerForm` cuando haya un ítem encantable en el slot.
+- [x] Implementar las **3 pestañas**:
+  - [x] **`Objetivo`:** Lista scrolleable con todos los encantamientos válidos (tooltip con stats de cada uno), selección simple + botón **Auto-Encantar / Detener**.
+  - [x] **`Múltiple`:** Lista scrolleable con checkboxes para marcar 2+ encantamientos aceptables.
+  - [x] **`Historial`:** Lista scrolleable con los intentos de la sesión, contador de intentos/monedas gastadas y zona de reacciones del Mago.
+- [x] Mostrar en vivo el **QoL efectivo**, icono/indicador si el Mago es tu **Pareja**, y el **`%` exacto por intento** (o **"100% Garantizado"**).
 - [ ] **Prueba in-game:** Probar las 3 pestañas, cambio de ítems (espada, arco, varita, pico, accesorio), parada automática al acertar, parada manual y falta de monedas.
 
 ---

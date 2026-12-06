@@ -16,3 +16,5 @@ rolls=Rolls: <count>
 spent=Spent: <coins>
 freeroll=FREE
 nohistory=No enchant attempts yet.
+clearhistory=Clear
+selectmulti=Check 1 or more enchantments

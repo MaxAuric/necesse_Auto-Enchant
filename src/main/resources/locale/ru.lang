@@ -16,3 +16,5 @@ rolls=Попытки: <count>
 spent=Потрачено: <coins>
 freeroll=БЕСПЛ.
 nohistory=Попыток зачарования пока нет.
+clearhistory=Очистить
+selectmulti=Отметьте 1 или более зачарований
