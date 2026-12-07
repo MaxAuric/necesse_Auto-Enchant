@@ -31,7 +31,7 @@ cmdhistoryon=History tab enabled.
 cmdhistoryoff=History tab hidden.
 
 [autoenchantdlg]
-lucky_norm_1=By the arcane beard! Almost on the first try - fortune smiles on you today!
+lucky_norm_1=By the arcane beard! Almost on the first try, fortune smiles on you today!
 lucky_norm_2=Did you see that? I barely warmed up my wand and it came out perfect.
 lucky_norm_3=What absurd luck... you should go open some chests right now.
 lucky_norm_4=Rarely does the magical flow cooperate this fast. Enjoy it!
@@ -86,7 +86,7 @@ manual_norm_4=Fair enough, we'll leave it there for now. Your wallet thanks you.
 
 manual_part_1=Calling it a day for now? Good thinking, we can try again another time with a clear head.
 manual_part_2=Of course, darling, stopping right away. No need to spend everything today.
-manual_part_3=Take a little break - I'll be right here whenever you want to try again.
+manual_part_3=Take a little break. I'll be right here whenever you want to try again.
 manual_part_4=Good pause. Besides, the enchantment it landed on isn't half bad either.
 
 nocoins_norm_1=Uh... you ran out of coins. Magic doesn't pay for itself!
@@ -102,7 +102,7 @@ nocoins_part_4=Empty pockets, but at least we gave it a real shot. I'll be waiti
 freeroll_part_1=This roll is on me, darling. Keep your coins!
 freeroll_part_2=Shhh... this attempt is a little gift from me, don't tell the other settlers.
 freeroll_part_3=This spell's my treat today. Let's see if love brings luck!
-freeroll_part_4=Don't pay me this time - seeing you happy is more than enough.
+freeroll_part_4=Don't pay me this time, seeing you happy is more than enough.
 freeroll_part_5=Free round on the house! Being the mage's partner has its perks.
 freeroll_part_6=No charge on this enchantment, just because it's you.
 
@@ -122,7 +122,7 @@ class_melee_3=That's no help in melee combat... what rotten luck!
 
 class_ranged_1=With that accuracy? You'd miss the broad side of a barn...
 class_ranged_2=Yikes, that recoil came out awful. Definitely not what you want.
-class_ranged_3=Tough luck - with that, your arrows won't arrive until tomorrow.
+class_ranged_3=Tough luck, with that your arrows won't arrive until tomorrow.
 
 class_magic_1=Yuck! The mana flow came out terrible, that won't do you any good.
 class_magic_2=That spell came out murky and weak... as a mage, it offends me to look at.
