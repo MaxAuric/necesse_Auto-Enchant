@@ -837,9 +837,9 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
             this.chanceLabel.setText(Localization.translate("autoenchant", hintKey));
             return;
         }
-        // Avoid confusing "0.0%" when the item already has one of the target enchantments
+        // Hide chance label cleanly when the item already has one of the target enchantments
         if (item.item instanceof Enchantable && targets.contains(((Enchantable<?>) item.item).getEnchantmentID(item))) {
-            this.chanceLabel.setText("—");
+            this.chanceLabel.setText("");
             return;
         }
         double pBase = AutoEnchantMath.computeBaseTargetProbability(item, targets);
@@ -927,7 +927,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 this.isAutoRunning = false;
                 setStatusText(Localization.translate("autoenchant", "rolls", "count", event.totalRolls));
                 pushHistory(
-                        "— " + Localization.translate("autoenchant", "stop") + " (" + event.totalRolls + ")",
+                        "# " + Localization.translate("autoenchant", "stop") + " (" + event.totalRolls + ")",
                         new Color(110, 82, 34)
                 );
                 break;
@@ -935,7 +935,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
                 this.isAutoRunning = false;
                 setStatusText(Localization.translate("autoenchant", "nocoins"));
                 pushHistory(
-                        "— " + Localization.translate("autoenchant", "nocoins"),
+                        "# " + Localization.translate("autoenchant", "nocoins"),
                         new Color(178, 28, 32)
                 );
                 break;
