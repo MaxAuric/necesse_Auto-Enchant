@@ -190,6 +190,8 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
 
     private int sessionRolls = 0;
     private int sessionCoinsSpent = 0;
+    private int manualItemRolls = 0;
+    private long lastAutoEventTimeMs = 0L;
     private final LinkedList<HistoryEntry> historyLog = new LinkedList<>();
     private final MageDialogueManager dialogueManager = new MageDialogueManager();
 
@@ -485,12 +487,16 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         positionSideForms();
     }
 
+    private boolean isDialoguePanelVisible() {
+        return AutoEnchantClientPrefs.showDialogues && this.dialogueVisible && this.dialogueForm != null;
+    }
+
     @Override
     public void handleInputEvent(InputEvent event, TickManager tickManager, PlayerMob perspective) {
         if (isEnchantPanelActive()) {
             positionSideForms();
             this.sideForm.handleInputEvent(event, tickManager, perspective);
-            if (this.dialogueVisible && this.dialogueForm != null) {
+            if (isDialoguePanelVisible()) {
                 this.dialogueForm.handleInputEvent(event, tickManager, perspective);
             }
         }
@@ -501,7 +507,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     public void handleControllerEvent(ControllerEvent event, TickManager tickManager, PlayerMob perspective) {
         if (isEnchantPanelActive()) {
             this.sideForm.handleControllerEvent(event, tickManager, perspective);
-            if (this.dialogueVisible && this.dialogueForm != null) {
+            if (isDialoguePanelVisible()) {
                 this.dialogueForm.handleControllerEvent(event, tickManager, perspective);
             }
         }
@@ -514,7 +520,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
             if (this.sideForm.isMouseOver(event)) {
                 return true;
             }
-            if (this.dialogueVisible && this.dialogueForm != null && this.dialogueForm.isMouseOver(event)) {
+            if (isDialoguePanelVisible() && this.dialogueForm.isMouseOver(event)) {
                 return true;
             }
         }
@@ -526,7 +532,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
         List<Rectangle> boxes = new ArrayList<>(super.getHitboxes());
         if (isEnchantPanelActive()) {
             boxes.addAll(this.sideForm.getHitboxes());
-            if (this.dialogueVisible && this.dialogueForm != null) {
+            if (isDialoguePanelVisible()) {
                 boxes.addAll(this.dialogueForm.getHitboxes());
             }
         }
@@ -540,7 +546,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
             positionSideForms();
             syncSlotAndPanel();
             this.sideForm.draw(tickManager, perspective, renderBox);
-            if (AutoEnchantClientPrefs.showDialogues && this.dialogueVisible && this.dialogueForm != null) {
+            if (isDialoguePanelVisible()) {
                 this.dialogueForm.draw(tickManager, perspective, renderBox);
             }
         }
@@ -570,10 +576,21 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
             this.selectedSingleID = -1;
             this.selectedMultiIDs.clear();
             this.isAutoRunning = false;
+            this.manualItemRolls = 0;
             setStatusText("");
             rebuildActiveTabContent(item);
         } else if (currentEnchID != this.lastSlotEnchantID) {
             this.lastSlotEnchantID = currentEnchID;
+            // Detect native manual "Enchant!" click (not triggered by Auto-Enchant)
+            if (currentEnchID > 0 && !this.isAutoRunning
+                    && (System.currentTimeMillis() - this.lastAutoEventTimeMs) > 600L) {
+                this.manualItemRolls++;
+                MageDialogueManager.Reaction reaction = this.dialogueManager.getReactionForManualEnchant(
+                        item, currentEnchID, this.manualItemRolls, this.container.isPartnerMage());
+                if (reaction != null) {
+                    showMageDialogue(reaction);
+                }
+            }
             updateChanceAndHeaders(item);
             updateControlsState();
         } else {
@@ -861,6 +878,7 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     }
 
     private void handleAutoResult(AutoEnchantResultEvent event) {
+        this.lastAutoEventTimeMs = System.currentTimeMillis();
         String enchName = "";
         if (event.rolledEnchantID > 0) {
             ItemEnchantment e = EnchantmentRegistry.getEnchantment(event.rolledEnchantID);

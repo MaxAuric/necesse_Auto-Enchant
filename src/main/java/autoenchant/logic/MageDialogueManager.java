@@ -197,4 +197,51 @@ public class MageDialogueManager {
                 return null;
         }
     }
+
+    /**
+     * Returns a localized Mage dialogue + matching native facial expression when the player
+     * uses the native manual "Enchant!" button.
+     */
+    public Reaction getReactionForManualEnchant(InventoryItem item, int rolledEnchantID, int manualRolls, boolean isPartner) {
+        if (item == null || rolledEnchantID <= 0) {
+            return null;
+        }
+        String suffix = isPartner ? "part" : "norm";
+        ItemEnchantment rolled = EnchantmentRegistry.getEnchantment(rolledEnchantID);
+        boolean good = rolled != null && AutoEnchantMageContainerForm.isGoodEnchantment(rolled);
+
+        if (!good) {
+            if (manualRolls >= 10 && manualRolls % 5 == 0) {
+                return new Reaction(
+                        pickVariant("badluck_" + suffix, 5),
+                        isPartner ? Expression.SAD : Expression.ANGRY
+                );
+            }
+            Reaction badClass = pickClassBadEnchantReaction(item, Expression.BORED);
+            if (badClass != null) {
+                return badClass;
+            }
+            return new Reaction(
+                    pickVariant("badluck_" + suffix, 5),
+                    isPartner ? Expression.SAD : Expression.BORED
+            );
+        }
+
+        if (manualRolls <= 3) {
+            return new Reaction(
+                    pickVariant("lucky_" + suffix, 5),
+                    isPartner ? Expression.BLUSH : Expression.SURPRISED
+            );
+        }
+        if (manualRolls <= 12) {
+            return new Reaction(
+                    pickVariant("std_" + suffix, 5),
+                    isPartner ? Expression.BLUSH : Expression.HAPPY
+            );
+        }
+        return new Reaction(
+                pickVariant("hard_" + suffix, 5),
+                isPartner ? Expression.BLUSH : Expression.SURPRISED
+        );
+    }
 }
