@@ -8,6 +8,7 @@ stop=Stop
 chance=Chance: <pct>%
 guaranteed=Guaranteed (100%)
 qol=Quality of Life: <qol>
+datingbonus=Dating Mage (+1 QoL, -5% cost, 5% free)
 partnerbonus=Partner Mage (+2 QoL, -10% cost, 10% free)
 selecthint=Select an enchantment
 alreadyhas=Item already has target enchantment

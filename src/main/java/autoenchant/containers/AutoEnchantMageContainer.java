@@ -59,18 +59,26 @@ public class AutoEnchantMageContainer extends MageContainer {
         });
     }
 
+    public AutoEnchantMath.RomanceTier getRomanceTier() {
+        boolean official = this.client != null
+                && this.client.relationshipData != null
+                && this.mageMob != null
+                && this.client.relationshipData.isInRelationshipWithSettler(this.mageMob.getUniqueID());
+        return AutoEnchantMath.getRomanceTier(this.romanceLevel, official);
+    }
+
     public boolean isPartnerMage() {
-        return AutoEnchantMath.isPartner(this.romanceLevel);
+        return getRomanceTier().hasRomance();
     }
 
     public int getEffectiveQoL() {
-        return AutoEnchantMath.getEffectiveQoL(this.settlerQualityOfLife, isPartnerMage());
+        return AutoEnchantMath.getEffectiveQoL(this.settlerQualityOfLife, getRomanceTier());
     }
 
     @Override
     public int getEnchantCost() {
         int vanillaCost = super.getEnchantCost();
-        return AutoEnchantMath.getAdjustedCost(vanillaCost, isPartnerMage());
+        return AutoEnchantMath.getAdjustedCost(vanillaCost, getRomanceTier());
     }
 
     public class StartAutoEnchantAction extends ContainerCustomAction {
@@ -177,8 +185,10 @@ public class AutoEnchantMageContainer extends MageContainer {
             return;
         }
 
-        boolean partner = isPartnerMage();
-        boolean freeRoll = partner && cost > 0 && GameRandom.globalRandom.getChance(AutoEnchantMath.PARTNER_FREE_ROLL_CHANCE);
+        AutoEnchantMath.RomanceTier romanceTier = getRomanceTier();
+        boolean freeRoll = romanceTier.freeRollChance > 0.0f
+                && cost > 0
+                && GameRandom.globalRandom.getChance(romanceTier.freeRollChance);
         int costPaid = freeRoll ? 0 : cost;
 
         if (costPaid > 0) {
@@ -202,7 +212,7 @@ public class AutoEnchantMageContainer extends MageContainer {
                 this.targetEnchantIDs,
                 this.settlerHappiness,
                 this.settlerQualityOfLife,
-                partner
+                romanceTier
         );
 
         enchantable.setEnchantment(item, rolledID);

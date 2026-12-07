@@ -15,35 +15,61 @@ import java.util.Set;
 /**
  * Core probability & bonus math for Auto Enchant:
  * - No gacha pity: every roll is an independent probabilistic trial.
- * - Effective QoL = mageQoL + (isPartner ? 2 : 0).
- * - QoL <= 5: exact vanilla probability (pBase).
- * - QoL 6..14: smooth convex curve up to ~70% (pBase + ((effectiveQoL - 5) / 10)^1.45 * (0.80 - pBase)).
- * - QoL >= 15: 100% guaranteed target enchantment.
- * - Partner Mage (Option C): -10% coin cost, +2 virtual QoL, 10% chance for a free roll.
+ * - Effective QoL = mageQoL + romanceTier.qolBonus.
+ * - QoL <= 4: exact vanilla probability (pBase).
+ * - QoL 5..11: smooth convex curve up to ~75% (pBase + ((effectiveQoL - 4) / 8)^1.45 * (0.80 - pBase)).
+ * - QoL >= 12: 100% guaranteed target enchantment.
+ * - 2-Stage Romance Bonus:
+ *     - DATING (flower given / romance missions in progress): +1 QoL, -5% cost, 5% free roll.
+ *     - OFFICIAL (relationship formalized after missions):    +2 QoL, -10% cost, 10% free roll.
  */
 public class AutoEnchantMath {
 
-    public static final int BASE_QOL_THRESHOLD = 5;
-    public static final int GUARANTEED_QOL_THRESHOLD = 15;
-    public static final int PARTNER_QOL_BONUS = 2;
-    public static final float PARTNER_COST_MULTIPLIER = 0.90f;
-    public static final float PARTNER_FREE_ROLL_CHANCE = 0.10f;
+    public enum RomanceTier {
+        NONE(0, 1.00f, 0.00f),
+        DATING(1, 0.95f, 0.05f),
+        OFFICIAL(2, 0.90f, 0.10f);
+
+        public final int qolBonus;
+        public final float costMultiplier;
+        public final float freeRollChance;
+
+        RomanceTier(int qolBonus, float costMultiplier, float freeRollChance) {
+            this.qolBonus = qolBonus;
+            this.costMultiplier = costMultiplier;
+            this.freeRollChance = freeRollChance;
+        }
+
+        public boolean hasRomance() {
+            return this != NONE;
+        }
+    }
+
+    public static final int BASE_QOL_THRESHOLD = 4;
+    public static final int GUARANTEED_QOL_THRESHOLD = 12;
     public static final long ROLL_INTERVAL_MS = 1000L;
 
-    public static boolean isPartner(int romanceLevel) {
-        return romanceLevel >= 1;
+    public static RomanceTier getRomanceTier(int romanceLevel, boolean isOfficialRelationship) {
+        if (isOfficialRelationship) {
+            return RomanceTier.OFFICIAL;
+        }
+        if (romanceLevel >= 1) {
+            return RomanceTier.DATING;
+        }
+        return RomanceTier.NONE;
     }
 
-    public static int getEffectiveQoL(int mageQoL, boolean isPartner) {
-        return Math.max(0, mageQoL) + (isPartner ? PARTNER_QOL_BONUS : 0);
+    public static int getEffectiveQoL(int mageQoL, RomanceTier tier) {
+        int bonus = (tier != null) ? tier.qolBonus : 0;
+        return Math.max(0, mageQoL) + bonus;
     }
 
-    public static int getAdjustedCost(int vanillaCost, boolean isPartner) {
+    public static int getAdjustedCost(int vanillaCost, RomanceTier tier) {
         if (vanillaCost <= 0) {
             return 0;
         }
-        if (isPartner) {
-            return Math.max(1, Math.round(vanillaCost * PARTNER_COST_MULTIPLIER));
+        if (tier != null && tier.hasRomance()) {
+            return Math.max(1, Math.round(vanillaCost * tier.costMultiplier));
         }
         return vanillaCost;
     }
@@ -96,7 +122,8 @@ public class AutoEnchantMath {
         if (effectiveQoL <= BASE_QOL_THRESHOLD) {
             return pBase;
         }
-        double t = (effectiveQoL - BASE_QOL_THRESHOLD) / 10.0;
+        double span = (double) (GUARANTEED_QOL_THRESHOLD - BASE_QOL_THRESHOLD);
+        double t = (effectiveQoL - BASE_QOL_THRESHOLD) / span;
         double bonus = Math.pow(t, 1.45) * Math.max(0.0, 0.80 - pBase);
         return Math.min(0.99, pBase + bonus);
     }
@@ -111,14 +138,14 @@ public class AutoEnchantMath {
             Set<Integer> targetIDs,
             int settlerHappiness,
             int mageQoL,
-            boolean isPartner
+            RomanceTier romanceTier
     ) {
         if (item == null || !(item.item instanceof Enchantable)) {
             return 0;
         }
         Enchantable<?> enchantable = (Enchantable<?>) item.item;
         int currentID = enchantable.getEnchantmentID(item);
-        int effectiveQoL = getEffectiveQoL(mageQoL, isPartner);
+        int effectiveQoL = getEffectiveQoL(mageQoL, romanceTier);
         double pBase = computeBaseTargetProbability(item, targetIDs);
         double pFinal = computeFinalTargetProbability(pBase, effectiveQoL);
 

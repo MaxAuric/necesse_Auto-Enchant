@@ -820,10 +820,16 @@ public class AutoEnchantMageContainerForm extends MageContainerForm<AutoEnchantM
     }
 
     private void updateChanceAndHeaders(InventoryItem item) {
-        boolean partner = this.container.isPartnerMage();
+        AutoEnchantMath.RomanceTier tier = this.container.getRomanceTier();
         int effQoL = this.container.getEffectiveQoL();
         this.qolLabel.setText(Localization.translate("autoenchant", "qol", "qol", effQoL));
-        this.partnerLabel.setText(new StaticMessage(partner ? Localization.translate("autoenchant", "partnerbonus") : ""));
+        String romanceBadge = "";
+        if (tier == AutoEnchantMath.RomanceTier.OFFICIAL) {
+            romanceBadge = Localization.translate("autoenchant", "partnerbonus");
+        } else if (tier == AutoEnchantMath.RomanceTier.DATING) {
+            romanceBadge = Localization.translate("autoenchant", "datingbonus");
+        }
+        this.partnerLabel.setText(new StaticMessage(romanceBadge));
 
         Set<Integer> targets = getActiveTargets();
         if (item == null || targets.isEmpty()) {

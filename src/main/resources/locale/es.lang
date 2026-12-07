@@ -8,6 +8,7 @@ stop=Detener
 chance=Probabilidad: <pct>%
 guaranteed=Garantizado (100%)
 qol=Calidad de vida: <qol>
+datingbonus=Saliendo (+1 calidad, -5% costo, 5% gratis)
 partnerbonus=Pareja Mago (+2 calidad, -10% costo, 10% gratis)
 selecthint=Elige un encantamiento
 alreadyhas=El objeto ya tiene el encantamiento objetivo

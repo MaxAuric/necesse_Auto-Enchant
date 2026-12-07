@@ -16,17 +16,17 @@ Full native localization in **4 languages**: `Español`, `English`, `Русск�
   - **Multiple (`Múltiple`):** Check 2 or more acceptable enchantments at once, with quick **All Good** (`Todos buenos`, selects every enchantment with at least one positive modifier) and **Clear** (`Limpiar`) buttons.
   - **History (`Historial`):** Session roll log showing each attempt, coins spent, free rolls, and totals.
 - **Quality of Life (QoL) Luck Scaling:**
-  - `Effective QoL <= 5` (including village/homeless Mages): pure vanilla probability (`p_base = k / N_available`).
-  - `Effective QoL 6..14`: smooth progressive luck curve from vanilla up to ~80%:
-    `p = p_base + ((effectiveQoL - 5) / 10)^1.45 * (0.80 - p_base)`
-  - `Effective QoL >= 15`: **100% Guaranteed** target enchantment on the next roll.
-- **Partner Mage Bonus (Romance Level ≥ 1):**
-  - `+2` virtual Quality of Life (reaches 100% Guaranteed at QoL 13).
-  - `-10%` coin cost per roll.
-  - `10%` chance for a **FREE** roll (0 coins spent).
+  - `Effective QoL <= 4` (including village/homeless Mages): pure vanilla probability (`p_base = k / N_available`).
+  - `Effective QoL 5..11`: smooth progressive luck curve from vanilla up to ~80%:
+    `p = p_base + ((effectiveQoL - 4) / 8)^1.45 * (0.80 - p_base)`
+  - `Effective QoL >= 12`: **100% Guaranteed** target enchantment on the next roll.
+- **2-Stage Romance Bonus:**
+  - **Dating Mage** (flower given / romance missions in progress): `+1` virtual QoL, `-5%` coin cost, `5%` chance for a **FREE** roll.
+  - **Official Partner Mage** (relationship formalized after completing romance missions): `+2` virtual QoL (reaches 100% Guaranteed at QoL 10), `-10%` coin cost, `10%` chance for a **FREE** roll.
 - **Reactive Mage Portrait & Dialogues:**
   - RPG-style dialogue panel to the left of the Enchant window featuring the Mage's live helmet-less portrait with native Necesse facial expressions (`HAPPY`, `BLUSH`, `SURPRISED`, `SAD`, `ANGRY`, `BORED`).
-  - 76 localized dialogue variants across 9 triggers (lucky/standard/hard success, bad luck streak, manual stop, out of coins, partner free roll, guaranteed QoL 15, and 6 item-class reactions).
+  - Works on **both Auto-Enchant and manual vanilla Enchant clicks**!
+  - 76 localized dialogue variants across 9 triggers (lucky/standard/hard success, bad luck streak, manual stop, out of coins, partner free roll, guaranteed QoL 12, and 6 item-class reactions).
 - **Per-Player Minimalist UI Command (`/autoenchant`):**
   - `/autoenchant` — Show current UI preferences.
   - `/autoenchant minimal` — Toggle Minimal Mode (hides both Mage dialogues and History tab).
